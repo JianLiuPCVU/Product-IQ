@@ -25,7 +25,7 @@ const aiInsights=installAIInsights({api,agent,container:aiiBox,getSnapshot:insig
 function insightSnapshot(){
  if(!authorized||!current||!api.session)return null;
  const selectedSources=sources().map(name=>{const g=defaultGrain(name),cmp=activeCompare(name),base=sourceKey(name,g),key=sourceKey(name,g,cmp);return {name,base,key}});
- const ready=selectedSources.every(({base,key})=>states[key]==='done'||states[key]==='error'&&(!!loaded[base]||states[base]==='error'));
+ const ready=selectedSources.every(({base,key})=>!!loaded[key]||states[key]==='done'||states[key]==='error'&&(!!loaded[base]||states[base]==='error'));
  const comparison=comparisonRange(range,compareMode),all=ready?rows():[],other=ready&&compareMode!=='None'?rows(false,true):[];
  const metrics=all.flatMap(r=>{const a=resultFor(r),n=numeric(a.value);if(n===null)return [];const b=resultFor(other.find(x=>x.id===r.id)),v=canCompare(r)?numeric(b.value):null;return [{metric:r.label,value:format(n,r.type,current.countryCode),basis:a.basis,observations:r.points.filter(p=>numeric(p.value)!==null).length,comparison:v===null?null:format(v,r.type,current.countryCode)}]});
  return {product:{...current},range:{...range},mode,compare:compareMode,comparison,ready,metrics,unavailableSources:selectedSources.filter(x=>states[x.key]==='error').map(x=>x.name+(x.base!==x.key?' (comparison request failed)':''))};
