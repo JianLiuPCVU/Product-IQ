@@ -151,7 +151,7 @@ export function installAIInsights({api,agent,container,getSnapshot}){
   if(!account){content.replaceChildren(el('p','AI Insights requires a verified account.'));return}
   if(!enabled){manual(current);return}
   if(result){const details=btn('View details →','aii-link');details.disabled=opening;details.onclick=async()=>{if(opening)return;const expected=key,r=result,owner=account;opening=true;details.disabled=true;try{if(expected!==key||owner!==historyOwner(api.session))return;const ok=await agent.openInsight(r.record,owner);if(!ok&&expected===key)note.textContent='Finish your current Agent reply or clear your draft before opening this analysis.'}catch{if(expected===key)note.textContent='Could not open the analysis. Please retry.'}finally{opening=false;if(expected===key)details.disabled=false}};
-   content.replaceChildren(el('p',result.brief),details);note.textContent=current.range.start+' to '+current.range.end+' · '+current.mode+(current.compare!=='None'?' · '+current.compare:'')+' · AI-generated · '+(result.timing.totalMs/1000).toFixed(1)+'s';return}
+   content.replaceChildren(el('p',result.brief),details);note.textContent=current.range.start+' to '+current.range.end+' · '+current.mode+(current.compare!=='None'?' · '+current.compare:'')+' · AI-generated';return}
   if(request){showLoading(previewBrief&&!briefComplete?'Generating summary…':briefComplete?'Finishing details and suggested questions…':progressStage||'Analyzing product performance…',previewBrief,briefComplete);return}
   if(failed){const retry=btn('Retry','aii-link');retry.onclick=()=>{failed=null;update()};content.replaceChildren(el('p',failed),retry);return}
   if(!current.ready){showLoading('Waiting for product metrics…');return}

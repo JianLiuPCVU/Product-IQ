@@ -1,10 +1,18 @@
-# Pacvue Product IQ 3.4.1 Preview
+# Pacvue Product IQ 4.1.7
 
 Chrome 原生侧边栏插件，完整源码，无需构建。支持 Amazon、Walmart、Target 商品详情页；读取当前标签页 URL，不向购物页面注入代码。
 
 ## 安装或升级
 
-解压后，用 productiq-sidebar 文件夹内文件替换旧目录内容，在 chrome://extensions 点击重新加载，关闭并重新打开侧边栏。保持加载目录不变以保留扩展 ID 和已有登录状态。首次安装开启开发者模式，加载包含 manifest.json 的文件夹。
+解压后，用包含 manifest.json 的插件文件夹内文件替换旧目录内容，在 chrome://extensions 点击重新加载，关闭并重新打开侧边栏。保持加载目录不变以保留扩展 ID 和已有登录状态。首次安装开启开发者模式，加载包含 manifest.json 的文件夹。
+
+## 4.1.7 Agent release candidate
+
+- Product Insights includes default-on AI Insights for Amazon, Walmart and Target PDPs in the US login environment. Uses loaded metrics for a short actionable summary and opens the original analysis conversation via View details. Auto can be disabled; three compact Ask AI shortcuts remain.
+- Pacvue Agent supports ongoing chat, product context, local account-scoped history, read-only question cards, follow-up suggestions and declarative reports.
+- Store installs hide Debug; unpacked development installs retain opt-in capture. Remove Preview, retailer-context test label and elapsed time from customer UI; sanitized timing logs remain in Console. No new permissions, storage migration or backend changes.
+- Non-US Agent access remains disabled. Business action cards are unsupported; client prompts are not a server-side permission boundary. Existing local histories and preferences are retained.
+- Load the repository root from feature/agent for local validation. No build is required. Main remains the earlier stable baseline until an explicit release merge. Chrome Web Store submission is separate.
 
 ## 3.4.1
 

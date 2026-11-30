@@ -47,3 +47,9 @@ export function createDebugBuffer({maxEntries=250,maxChars=400000}={}){
   text(){return (dropped?'[Earlier entries omitted: '+dropped+']\n\n':'')+entries.join('\n\n')}
  };
 }
+
+ // Fail closed: debug capture is available only for unpacked development installs.
+ // management.getSelf() does not require the management permission.
+export async function isDevelopmentInstall(management=globalThis.chrome?.management){
+ try{return (await management?.getSelf())?.installType==='development'}catch{return false}
+}

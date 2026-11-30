@@ -1,5 +1,5 @@
 import {identifyProduct,productKey} from './core.js';
-import {describeIncoming,createDebugBuffer} from './agent-debug.js';
+import {describeIncoming,createDebugBuffer,isDevelopmentInstall} from './agent-debug.js';
 import {normalizeQuestions,normalizeSuggestions,renderQuestions,renderSuggestions} from './agent-interactions.js';
 import {validReportId,decodeReport,renderAgentReport} from './agent-report.js';
 import {historyOwner,historyKey,activeKey,readHistory,newRecord,restoreRecord} from './agent-history.js';
@@ -39,10 +39,10 @@ export function installAgent({api,getContext,onAccountChanged}){
  insights.append(...Array.from(workspace.children));const view=el('section',null,'agent-view');view.hidden=true;workspace.append(nav,insights,view);
  const bar=el('div',null,'agent-bar'),state=el('span','Ready','agent-state'),newChat=button('New chat','agent-secondary');
  const history=button('History','agent-secondary'),historyList=el('div',null,'agent-history');historyList.hidden=true;history.setAttribute('aria-expanded','false');
- const debugButton=button('Debug','agent-secondary');debugButton.setAttribute('aria-expanded','false');
+ const debugButton=button('Debug','agent-secondary');debugButton.hidden=true;let debugAllowed=false;debugButton.setAttribute('aria-expanded','false');
  bar.append(state,debugButton,history,newChat);
  const ctx=el('label',null,'agent-context'),attach=el('input'),ctxText=el('span','Checking current product…');attach.type='checkbox';attach.checked=true;ctx.append(attach,ctxText);
- const warning=el('small','US Preview · Use read-only questions. Business action cards are not supported.','agent-note');
+ const warning=el('small','Use read-only questions. Business action cards are not supported.','agent-note');
  const debugPanel=el('section',null,'agent-debug');debugPanel.hidden=true;
  const captureLabel=el('label',null,'agent-debug-label'),capture=el('input');capture.type='checkbox';captureLabel.append(capture,el('span','Capture incoming messages'));
  const textLabel=el('label',null,'agent-debug-label'),includeText=el('input');includeText.type='checkbox';includeText.disabled=true;textLabel.append(includeText,el('span','Include answer text fragments'));
@@ -69,15 +69,15 @@ export function installAgent({api,getContext,onAccountChanged}){
  const debugBuffer=createDebugBuffer();let debugFrame=0;
  function renderDebug(){debugFrame=0;debugCount.textContent=debugBuffer.size+' entries'+(debugBuffer.dropped?' · '+debugBuffer.dropped+' older entries omitted':'');debugText.value=debugBuffer.text();copyDebug.disabled=!debugBuffer.size;clearDebug.disabled=!debugBuffer.size;}
  function scheduleDebug(){if(!debugPanel.hidden&&!debugFrame)debugFrame=requestAnimationFrame(renderDebug)}
- function debugEvent(type,payload){if(!capture.checked)return;debugBuffer.add(type,payload);scheduleDebug()}
+ function debugEvent(type,payload){if(!debugAllowed||!capture.checked)return;debugBuffer.add(type,payload);scheduleDebug()}
  function resetDebug(){capture.checked=false;includeText.checked=false;includeText.disabled=true;debugPanel.hidden=true;debugButton.setAttribute('aria-expanded','false');if(debugFrame)cancelAnimationFrame(debugFrame);debugFrame=0;debugBuffer.clear();debugStatus.textContent='';renderDebug()}
- debugButton.onclick=()=>{debugPanel.hidden=!debugPanel.hidden;debugButton.setAttribute('aria-expanded',String(!debugPanel.hidden));if(!debugPanel.hidden){renderDebug();showTools()}};
- capture.onchange=()=>{includeText.disabled=!capture.checked;if(!capture.checked)includeText.checked=false;debugStatus.textContent=capture.checked?'Capture enabled for this chat.':'Capture paused.'};
+ debugButton.onclick=()=>{if(!debugAllowed||!eligible())return;debugPanel.hidden=!debugPanel.hidden;debugButton.setAttribute('aria-expanded',String(!debugPanel.hidden));if(!debugPanel.hidden){renderDebug();showTools()}};
+ capture.onchange=()=>{if(!debugAllowed||!eligible()){capture.checked=false;includeText.checked=false;includeText.disabled=true;return}includeText.disabled=!capture.checked;if(!capture.checked)includeText.checked=false;debugStatus.textContent=capture.checked?'Capture enabled for this chat.':'Capture paused.'};
  clearDebug.onclick=()=>{debugBuffer.clear();debugStatus.textContent='';renderDebug()};
  copyDebug.onclick=async()=>{const g=generation;try{await navigator.clipboard.writeText(debugBuffer.text());if(g===generation)debugStatus.textContent='Copied. Review and redact before sharing.'}catch{if(g===generation){debugText.focus();debugText.select();debugStatus.textContent='Press Ctrl+C to copy the selected log.'}}};
  const accountKey=()=>api.session?(historyOwner(api.session)||JSON.stringify([api.session.platform,api.session.userName??null])):null;
  const eligible=()=>api.session?.platform==='US';
- function controls(){for(const item of activeInteractions)item.setEnabled(!busy&&!loading&&eligible()&&!invalidSession);send.disabled=busy||loading||!eligible()||invalidSession;stop.hidden=!(busy&&turn?.sent);stop.disabled=stop.hidden||!eligible();send.hidden=!stop.hidden;debugButton.disabled=!eligible();input.disabled=loading||!eligible()||invalidSession;newChat.disabled=busy||loading||!eligible();history.disabled=busy||loading||!eligible()||!owner;state.textContent=!eligible()?'US accounts only':loading?'Loading history…':busy?'Working…':invalidSession?'Start a new chat':socket?.readyState===WebSocket.OPEN?'Connected':session?'Ready · saved session':'Ready';}
+ function controls(){for(const item of activeInteractions)item.setEnabled(!busy&&!loading&&eligible()&&!invalidSession);send.disabled=busy||loading||!eligible()||invalidSession;stop.hidden=!(busy&&turn?.sent);stop.disabled=stop.hidden||!eligible();send.hidden=!stop.hidden;debugButton.hidden=!debugAllowed;debugButton.disabled=!debugAllowed||!eligible();input.disabled=loading||!eligible()||invalidSession;newChat.disabled=busy||loading||!eligible();history.disabled=busy||loading||!eligible()||!owner;state.textContent=!eligible()?'US accounts only':loading?'Loading history…':busy?'Working…':invalidSession?'Start a new chat':socket?.readyState===WebSocket.OPEN?'Connected':session?'Ready · saved session':'Ready';}
  let follow=true;
  scroller.addEventListener('scroll',()=>{if(selected)follow=scroller.scrollHeight-scroller.clientHeight-scroller.scrollTop<48});
  function scroll(force=false){if(force)follow=true;if(selected&&follow)scroller.scrollTop=scroller.scrollHeight}
@@ -100,11 +100,11 @@ export function installAgent({api,getContext,onAccountChanged}){
   const [tab]=await chrome.tabs.query({active:true,currentWindow:true});const product=identifyProduct(tab?.url||'');const known=getContext();
   return {product,range:product&&productKey(product)===productKey(known.product)&&known.authorized?{...known.range}:null}
  }
- async function refreshContext(){const serial=++contextSerial;try{const c=await readContext();if(serial!==contextSerial)return;const p=c.product;attach.disabled=!p;ctxText.textContent=p?('Include current product: '+p.retailer+' '+p.countryCode+' · '+p.id+(c.range?' · '+c.range.start+' to '+c.range.end:'')+(p.retailer==='target'?' (retailer context unverified)':'')):'No product page · general chat'}catch{if(serial===contextSerial){attach.disabled=true;ctxText.textContent='Current product unavailable'}}}
+ async function refreshContext(){const serial=++contextSerial;try{const c=await readContext();if(serial!==contextSerial)return;const p=c.product;attach.disabled=!p;ctxText.textContent=p?('Include current product: '+p.retailer+' '+p.countryCode+' · '+p.id+(c.range?' · '+c.range.start+' to '+c.range.end:'')):'No product page · general chat'}catch{if(serial===contextSerial){attach.disabled=true;ctxText.textContent='Current product unavailable'}}}
  function arm(g){clearTimeout(timeout);timeout=setTimeout(()=>{if(g!==generation||!busy)return;close();finish('No response for 5 minutes. The server may still be working; no automatic resend.',true)},300000)}
  function receive(event,g,ws){
   if(g!==generation||socket!==ws||!busy||!turn)return;
-  if(capture.checked){const result=describeIncoming(event.data,{includeText:includeText.checked,secrets:[api.session?.accessToken,api.session?.refreshToken,socketToken]});debugEvent('IN '+result.type,result.payload)}
+  if(debugAllowed&&capture.checked){const result=describeIncoming(event.data,{includeText:includeText.checked,secrets:[api.session?.accessToken,api.session?.refreshToken,socketToken]});debugEvent('IN '+result.type,result.payload)}
   let m;try{m=parseAgentEvent(event.data,session)}catch{invalidSession=true;close();finish('Invalid response or session mismatch. Start a new chat.',true);return}
   arm(g);
   if(m.kind==='step'){
@@ -199,5 +199,5 @@ export function installAgent({api,getContext,onAccountChanged}){
   if(busy||loading||input.value.trim()||!eligible()||!owner||accountKey()!==owner)return false;
   reset();select(true);submitQuestion(question,c);return true;
  }
- reset();select(false);return {sync,reset,refreshContext,openInsight,startFromInsights};
+ reset();select(false);isDevelopmentInstall().then(allowed=>{debugAllowed=allowed;controls()});return {sync,reset,refreshContext,openInsight,startFromInsights};
 }

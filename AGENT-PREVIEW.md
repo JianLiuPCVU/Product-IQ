@@ -1,4 +1,4 @@
-# Agent integration preview (4.0.6)
+# Pacvue Agent integration development notes
 
 US only; uses the same account and access token as Product IQ. No new permissions.
 Select Pacvue Agent after signing in. Current product context is visible and can be turned off; the selected reporting date range is included only when the current page matches the authorized Insights product. Amazon Vendor/Seller is not inferred from Real Time/History. Walmart/Target context and non-US Agent endpoints have not been verified.
@@ -57,3 +57,6 @@ Auto prompt prioritizes a business verdict and concrete next action, with an 18â
 
 ## 4.1.6 cross-retailer quick prompt compatibility
 Walmart manual Agent queries and a short plain-text supplied-data prompt worked in live testing; the previous automatic JSON snapshot prompt received Request Not Supported. Auto now uses one shorter natural-language prompt with metric lines, preserving aggregation, comparison, inventory net change, missing-source metadata, read-only constraints, BRIEF/DETAILS/FOLLOWUPS, and the same retailer-specific productPrompt context used for manual chat. Common commerce transport unchanged. Walmart's unverified-context label removed; Target label retained until live test. Explicit server rejection is not displayed as analysis, and sanitized failure categories are logged without data or credentials. No automatic retry or new endpoint. Root cause and cross-retailer automatic success remain unverified until live retest.
+
+## 4.1.7 release candidate
+User verified automatic insights on Amazon, Walmart and Target after the 4.1.6 prompt change; Target View details works, and Walmart manual data query works. Remove the Preview warning prefix, context-unverified label and UI timing; retain read-only notice and US account restriction. Debug is opt-in and only available when chrome.management.getSelf() returns development; unavailable/error/normal installs fail closed, with capture disabled. No new permission is needed. Existing storage keys, extension key, communication and prompts unchanged. Pending real environment checks: Walmart View details, Target manual autonomous data query, packaged/Store Debug visibility and account/session security behavior. This is a release candidate, not confirmation of Web Store publication.

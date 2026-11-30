@@ -159,3 +159,6 @@ body.agent-mode .agent-nav{flex:none}
 .aii-quick-actions .aii-quick-chip{display:inline-flex;align-items:center;justify-content:center;gap:4px;width:auto;max-width:100%;min-height:28px;padding:4px 8px;border:1px solid #e7d9c9;border-radius:14px;background:#fff;color:#46566a;line-height:1.35;white-space:normal;text-align:center;overflow-wrap:anywhere;font-size:12px}
 .aii-quick-actions .aii-quick-chip:hover:not(:disabled){background:#fff0e4;color:#a24b13;border-color:#edb68b}
 .aii-chip-arrow{flex-shrink:0;font-size:11px;color:#a24b13}
+
+/* Published installs never show development diagnostics. */
+.agent-bar button[hidden]{display:none!important}
