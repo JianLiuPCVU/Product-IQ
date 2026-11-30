@@ -20,9 +20,7 @@ export function productPrompt(question, product, range) {
   return question+'\n\nCurrent browser product (reference context; follow the user’s explicit request if different):\nRetailer: '+names[product.retailer]+'\nMarket: '+product.countryCode+'\n'+ids[product.retailer]+': '+product.id+(range?'\nProduct IQ selected date range: '+range.start+' to '+range.end:'');
 }
 export function agentSocketUrl(token, tz) {
-  return 'wss://api.pacvue.com/chatgpt-plugin/api/agent/paclawInsight?'+new URLSearchParams({
-    token:'Bearer '+token,productLine:'commerce',region:'us',timeZone:tz
-  });
+  return 'wss://api.pacvue.com/chatgpt-plugin/api/agent/paclawInsight?token='+encodeURIComponent('Bearer '+token)+'&productLine=commerce&region=us&timeZone='+encodeURIComponent(tz);
 }
 export function agentHeaders(token,tz,clientId) {
   return {Authorization:'Bearer '+token,Region:'us',productline:'commerce',timeZone:tz,
