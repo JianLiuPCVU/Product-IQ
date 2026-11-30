@@ -1,0 +1,26 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {sessionIdFromText,chatPayload,productPrompt,agentSocketUrl,parseAgentEvent} from '../agent-protocol.js';
+test('large session ID retains raw integer digits',()=>{
+ const id=sessionIdFromText(' 24104841239461888\n');
+ assert.ok(chatPayload(id,'hello').startsWith('{"SessionId":24104841239461888,'));
+ assert.equal(JSON.parse(chatPayload(id,'a"b\n')).Messages[0].Content,'a"b\n');
+ assert.throws(()=>sessionIdFromText('123,"x":1'));
+});
+test('context is optional and identifies market and product',()=>{
+ assert.equal(productPrompt('hello',null),'hello');
+ const p=productPrompt('question',{retailer:'amazon',countryCode:'US',id:'B0FZX226SL'},{start:'2026-11-23',end:'2026-11-29'});
+ assert.match(p,/ASIN: B0FZX226SL/);assert.match(p,/Market: US/);assert.match(p,/2026-11-29/);
+});
+test('websocket auth and timezone are encoded',()=>{
+ const u=new URL(agentSocketUrl('x+y/z','Asia/Tokyo'));
+ assert.equal(u.searchParams.get('token'),'Bearer x+y/z');assert.equal(u.searchParams.get('timeZone'),'Asia/Tokyo');
+});
+test('incoming events and session isolation',()=>{
+ const id='24104841239461888';const parse=x=>parseAgentEvent(JSON.stringify({sessionId:id,...x}),id);
+ assert.deepEqual(parse({type:'text',content:'frag'}),{kind:'text',content:'frag'});
+ assert.equal(parse({type:'end',turn_status:'completed'}).completed,true);
+ assert.equal(parse({type:'action',content:{type:'campaign_budget'}}).kind,'unsupported');
+ assert.equal(parse({type:'text',content:'x',report_data_id:'1'}).kind,'unsupported');
+ assert.throws(()=>parse({sessionId:'other',type:'text',content:'x'}));
+});

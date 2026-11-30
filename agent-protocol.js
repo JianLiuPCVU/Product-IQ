@@ -1,0 +1,42 @@
+// Pacvue Agent US protocol, verified in the extension console.
+export const AGENT_BASE = 'https://api.pacvue.com/chatgpt-plugin/';
+export function sessionIdFromText(raw) {
+  const id = raw.trim();
+  if (!/^[1-9][0-9]*$/.test(id)) throw Error('Invalid Agent session ID.');
+  return id;
+}
+export function chatPayload(id, content) {
+  // Preserve the server's integer literal without a lossy JS Number conversion.
+  const session = sessionIdFromText(id);
+  return '{"SessionId":'+session+','+JSON.stringify({
+    MessageType:'Chat', Messages:[{Role:'user',Content:content}]
+  }).slice(1);
+}
+export function productPrompt(question, product, range) {
+  if (!product) return question;
+  const names={amazon:'Amazon',walmart:'Walmart',target:'Target'};
+  const ids={amazon:'ASIN',walmart:'Walmart Product ID',target:'TCIN'};
+  if (!names[product.retailer]) return question;
+  return question+'\n\nCurrent browser product (reference context; follow the user’s explicit request if different):\nRetailer: '+names[product.retailer]+'\nMarket: '+product.countryCode+'\n'+ids[product.retailer]+': '+product.id+(range?'\nProduct IQ selected date range: '+range.start+' to '+range.end:'');
+}
+export function agentSocketUrl(token, tz) {
+  return 'wss://api.pacvue.com/chatgpt-plugin/api/agent/paclawInsight?'+new URLSearchParams({
+    token:'Bearer '+token,productLine:'commerce',region:'us',timeZone:tz
+  });
+}
+export function agentHeaders(token,tz,clientId) {
+  return {Authorization:'Bearer '+token,Region:'us',productline:'commerce',timeZone:tz,
+    'Web-Client-Id':clientId,language:'EN',currency:'US',dateFormat:'0','Commerce-Date-Format':'2',webfrom:'1'};
+}
+export function parseAgentEvent(raw, session) {
+  const m=JSON.parse(raw);
+  if (!m || typeof m!=='object') throw Error('Invalid Agent message.');
+  const id=m.sessionId??m.SessionId;
+  if (id!=null && (typeof id!=='string'||id!==session)) throw Error('Agent session mismatch. Start a new chat.');
+  if (m.type==='end') return {kind:'end',completed:m.turn_status==='completed',status:m.turn_status};
+  if (m.ask_user_question||m.custom||m.type==='CUSTOM'||m.report_plan||m.report_data_id||m.generated_sql) return {kind:'unsupported',type:m.type};
+  if (m.type==='step'&&m.content&&typeof m.content==='object') return {kind:'step',content:m.content};
+  if (m.type==='text'&&typeof m.content==='string'&&m.content!=='[DONE]') return {kind:'text',content:m.content};
+  if (m.content==='[DONE]'||m.type==='feature_ins_followup') return {kind:'ignore'};
+  return {kind:'unsupported',type:m.type};
+}
