@@ -1,5 +1,6 @@
 import {identifyProduct,productKey} from './core.js';
 import {describeIncoming,createDebugBuffer} from './agent-debug.js';
+import {validReportId,decodeReport,renderAgentReport} from './agent-report.js';
 import {historyOwner,historyKey,activeKey,readHistory,newRecord,restoreRecord} from './agent-history.js';
 import {AGENT_BASE,sessionIdFromText,chatPayload,productPrompt,agentSocketUrl,agentHeaders,parseAgentEvent} from './agent-protocol.js';
 
@@ -53,6 +54,13 @@ export function installAgent({api,getContext,onAccountChanged}){
  let selected=false,generation=0,busy=false,session=null,socket=null,socketToken=null,turn=null,timeout=null,contextSerial=0,clientId=crypto.randomUUID(),identity=null,invalidSession=false,abort=null;
  const tz=()=>Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';
  let owner=null,records=[],record=null,loading=false,historyError='';
+ const reportRequests=new Set();
+ function cancelReports(){for(const c of reportRequests)c.abort();reportRequests.clear()}
+ function reportCard(parent,id,auto=false){if(!validReportId(id))return;const card=el('section',null,'agent-report-card'),heading=el('strong','Agent report'),body=el('div'),status=el('small','Report data is retrieved from Pacvue when opened.','agent-note'),load=button('Load report','agent-secondary');card.append(heading,status,load,body);parent.append(card);const g=generation,key=accountKey(),sid=session;
+  const current=()=>g===generation&&key===accountKey()&&session===sid&&eligible()&&card.isConnected;
+  load.onclick=async()=>{if(!current()||load.disabled)return;load.disabled=true;status.textContent='Loading report…';const c=new AbortController();reportRequests.add(c);try{await api.ready();if(!current()||c.signal.aborted)return;const token=api.session.accessToken;const res=await fetch(AGENT_BASE+'api/agent/GetDataById',{method:'POST',credentials:'omit',headers:{...agentHeaders(token,tz(),clientId),'Content-Type':'application/json'},body:JSON.stringify({id,type:'custom_card'}),signal:AbortSignal.any([c.signal,AbortSignal.timeout(30000)])});if(!res.ok)throw Error('Report request failed (HTTP '+res.status+').');const raw=await res.text();if(raw.length>4000000)throw Error('Report exceeds preview size limit.');const data=decodeReport(JSON.parse(raw));if(!current()||c.signal.aborted)return;renderAgentReport(body,data,markdown);status.textContent='';load.hidden=true;debugEvent('REPORT','Report loaded · '+data.report.charts.length+' chart definitions');scroll()}catch(e){if(current()&&!c.signal.aborted){status.textContent='Unable to load report. '+(e?.message||'Please retry.').replace(/(?:wss|https):\/\/\S+/gi,'[redacted URL]');load.textContent='Retry report'}}finally{reportRequests.delete(c);if(current())load.disabled=false}};
+  if(auto)load.click();
+ }
  const debugBuffer=createDebugBuffer();let debugFrame=0;
  function renderDebug(){debugFrame=0;debugCount.textContent=debugBuffer.size+' entries'+(debugBuffer.dropped?' · '+debugBuffer.dropped+' older entries omitted':'');debugText.value=debugBuffer.text();copyDebug.disabled=!debugBuffer.size;clearDebug.disabled=!debugBuffer.size;}
  function scheduleDebug(){if(!debugPanel.hidden&&!debugFrame)debugFrame=requestAnimationFrame(renderDebug)}
@@ -71,13 +79,13 @@ export function installAgent({api,getContext,onAccountChanged}){
  function renderHistory(){historyList.replaceChildren(el('strong','Local chat history'));if(!records.length)historyList.append(el('small','No saved conversations on this browser.'));for(const r of records){const item=button(r.title||'Untitled chat','agent-history-item');item.setAttribute('aria-pressed',String(session===r.id));item.append(el('small',new Date(r.updatedAt).toLocaleString()));item.onclick=()=>{if(!busy&&!loading)chooseHistory(r)};historyList.append(item)}}
  async function persist(r,key){if(!key||!r)return;const snapshot=structuredClone(r);await chrome.storage.local.set({[historyKey(key,r.id)]:snapshot});if(owner===key){records=[snapshot,...records.filter(x=>x.id!==snapshot.id)].sort((a,b)=>b.updatedAt-a.updatedAt);if(!historyList.hidden)renderHistory()}}
  async function setActive(key,id){if(key)await chrome.storage.local.set({[activeKey(key)]:id})}
- function appendSaved(t){const user=el('div',null,'agent-user');user.append(el('div',t.question),el('small',t.context));const assistant=el('article',null,'agent-assistant'),answer=el('div',null,'agent-answer');assistant.append(el('strong','Pacvue Agent','agent-name'),answer,el('small',t.note||(!t.answer&&t.status==='completed'?'No text answer returned.':''),'agent-note'));markdown(answer,t.answer);log.append(user,assistant)}
+ function appendSaved(t){const user=el('div',null,'agent-user');user.append(el('div',t.question),el('small',t.context));const assistant=el('article',null,'agent-assistant'),answer=el('div',null,'agent-answer');assistant.append(el('strong','Pacvue Agent','agent-name'),answer,el('small',t.note||(!t.answer&&t.status==='completed'?'No text answer returned.':''),'agent-note'));markdown(answer,t.answer);log.append(user,assistant);if(Array.isArray(t.reportIds)){const reports=el('div',null,'agent-reports');assistant.append(reports);for(const id of [...new Set(t.reportIds)].slice(0,10))reportCard(reports,id)}}
  function restore(r){record=restoreRecord(r);session=record.id;invalidSession=!!record.invalid;log.replaceChildren();record.turns.forEach(appendSaved);scroll();controls()}
  async function chooseHistory(r){reset();const g=generation,key=owner;loading=true;controls();restore(r);toggleHistory(false);try{await setActive(key,r.id)}catch{if(g===generation)showNotice('Could not save the active conversation.')}finally{if(g===generation){loading=false;controls();input.focus()}}}
  async function loadHistory(key,g){try{const all=await chrome.storage.local.get(null);if(g!==generation||owner!==key)return;const result=readHistory(all,key);records=result.records;if(result.active){restore(result.active);select(true)}}catch{if(g===generation)historyError='Local history could not be loaded.'}finally{if(g===generation){loading=false;controls();showNotice('')}}}
  function close(){const old=socket;socket=null;socketToken=null;if(old){old.onmessage=null;old.onclose=null;old.onerror=null;try{old.close()}catch{}}}
- async function finish(message,failed=false,stopped=false){clearTimeout(timeout);timeout=null;const g=generation,key=owner,t=turn;turn=null;controls();if(t){if(t.frame)cancelAnimationFrame(t.frame);markdown(t.answer,t.text);t.status.textContent=message||(!t.text?'No text answer returned.':'');if(t.saved&&record){t.saved.answer=t.text;t.saved.status=stopped?'stopped':failed?'error':'completed';t.saved.note=t.status.textContent;record.invalid=invalidSession;record.updatedAt=Date.now();try{await persist(record,key)}catch{if(g===generation)showNotice('Could not save this reply locally. Keep this panel open if you need the result.')}}}if(g!==generation)return;busy=false;controls();scroll()}
- function reset(){resetDebug();generation++;abort?.abort();abort=null;clearTimeout(timeout);timeout=null;close();session=null;record=null;busy=false;loading=false;if(turn?.frame)cancelAnimationFrame(turn.frame);turn=null;invalidSession=false;log.replaceChildren(el('p','Ask a question about your business or the current product.','agent-empty'));input.value='';toggleHistory(false);showNotice('');identity=accountKey();controls()}
+ async function finish(message,failed=false,stopped=false,awaitInput=false){clearTimeout(timeout);timeout=null;const g=generation,key=owner,t=turn;turn=null;controls();if(t){if(t.frame)cancelAnimationFrame(t.frame);markdown(t.answer,t.text);t.status.textContent=message||(!t.text&&!t.reportIds.length?'No text answer returned.':'');if(t.saved&&record){t.saved.answer=t.text;t.saved.status=stopped?'stopped':awaitInput?'await_input':failed?'error':'completed';t.saved.reportIds=[...t.reportIds];t.saved.note=t.status.textContent;record.invalid=invalidSession;record.updatedAt=Date.now();try{await persist(record,key)}catch{if(g===generation)showNotice('Could not save this reply locally. Keep this panel open if you need the result.')}}}if(g!==generation)return;busy=false;controls();if(t&&!stopped&&!failed&&!awaitInput){for(const id of t.reportIds)reportCard(t.reports,id,true)}else if(t){for(const id of t.reportIds)reportCard(t.reports,id)}scroll()}
+ function reset(){cancelReports();resetDebug();generation++;abort?.abort();abort=null;clearTimeout(timeout);timeout=null;close();session=null;record=null;busy=false;loading=false;if(turn?.frame)cancelAnimationFrame(turn.frame);turn=null;invalidSession=false;log.replaceChildren(el('p','Ask a question about your business or the current product.','agent-empty'));input.value='';toggleHistory(false);showNotice('');identity=accountKey();controls()}
  function sync(){const key=accountKey(),nextOwner=historyOwner(api.session);if(!key||identity!==key||owner!==nextOwner){reset();owner=nextOwner;records=[];historyError=key&&!owner?'Local history unavailable: verified account IDs are missing.':'';showNotice('');if(owner){loading=true;loadHistory(owner,generation)}}if(!key)select(false);controls()}
  function select(agent){selected=agent;insights.hidden=agent;view.hidden=!agent;insightTab.setAttribute('aria-pressed',String(!agent));agentTab.setAttribute('aria-pressed',String(agent));if(agent){refreshContext();scroll()}}
  async function readContext(){
@@ -100,11 +108,15 @@ export function installAgent({api,getContext,onAccountChanged}){
    row.done=data.status==='finish'||data.status==='fail';
   }else if(m.kind==='text'){
    turn.text+=m.content;const t=turn;if(!t.frame)t.frame=requestAnimationFrame(()=>{t.frame=0;if(turn===t){markdown(t.answer,t.text);scroll()}});
+  }else if(m.kind==='report'||m.kind==='report_plan'){
+   if(m.content)turn.text+=m.content;
+   if(m.kind==='report'&&!turn.reportIds.includes(m.id)&&turn.reportIds.length<10)turn.reportIds.push(m.id);
+   if(m.kind==='report_plan')turn.reportPlan=true;
   }else if(m.kind==='unsupported'){
    turn.unsupported=true;turn.status.textContent='An interactive or unknown Agent response was omitted. No action was executed by this plugin.';
   }else if(m.kind==='end'){
    const msg=turn.unsupported?'Interactive content was omitted. No action was executed by this plugin.':'';
-   finish(m.completed?msg:'Agent did not complete this turn. '+msg,!m.completed||!!msg);
+   if(m.status==='await_input'){finish((turn.reportPlan?'Report plan ready. Reply to confirm or revise it.':'Agent is waiting for your input.')+(msg?' '+msg:''),false,false,true)}else finish(m.completed?msg:'Agent did not complete this turn. '+msg,!m.completed||!!msg);
   }
   scroll()
  }
@@ -131,7 +143,7 @@ export function installAgent({api,getContext,onAccountChanged}){
   if(log.querySelector('.agent-empty'))log.replaceChildren();
   const user=el('div',null,'agent-user');user.append(el('div',question));const contextLine=el('small');user.append(contextLine);
   const assistant=el('article',null,'agent-assistant'),steps=el('div',null,'agent-steps'),answer=el('div',null,'agent-answer'),status=el('small','Preparing connection…','agent-note');
-  assistant.append(el('strong','Pacvue Agent','agent-name'),steps,answer,status);log.append(user,assistant);turn={text:'',steps,answer,status,step:null,frame:0,unsupported:false,sent:false};input.value='';scroll();
+  const reports=el('div',null,'agent-reports');assistant.append(el('strong','Pacvue Agent','agent-name'),steps,answer,status,reports);log.append(user,assistant);turn={text:'',steps,answer,status,reports,reportIds:[],reportPlan:false,step:null,frame:0,unsupported:false,sent:false};input.value='';scroll();
   try{
    const c=include?await readContext():{product:null,range:null};if(g!==generation)return;
    contextLine.textContent=c.product?'Context: '+c.product.retailer+' '+c.product.countryCode+' · '+c.product.id+(c.range?' · '+c.range.start+' to '+c.range.end:''):'';
@@ -156,7 +168,7 @@ export function installAgent({api,getContext,onAccountChanged}){
  insightTab.onclick=()=>select(false);agentTab.onclick=()=>select(true);
  chrome.tabs.onActivated.addListener(()=>{if(selected)refreshContext()});
  chrome.tabs.onUpdated.addListener((id,change,tab)=>{if(selected&&tab.active&&change.url)refreshContext()});
- window.addEventListener('pagehide',()=>{generation++;abort?.abort();close()});
+ window.addEventListener('pagehide',()=>{generation++;cancelReports();abort?.abort();close()});
  // Clear the visible conversation if another panel signs out or changes account.
  chrome.storage.onChanged.addListener((changes,area)=>{if(area!=='local'||!changes.session)return;const next=changes.session.newValue;if(api.session&&owner&&(!next||historyOwner(next)!==owner)){onAccountChanged?.()}});
  reset();select(false);return {sync,reset,refreshContext};

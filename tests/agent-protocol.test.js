@@ -24,3 +24,5 @@ test('incoming events and session isolation',()=>{
  assert.equal(parse({type:'text',content:'x',report_data_id:'1'}).kind,'unsupported');
  assert.throws(()=>parse({sessionId:'other',type:'text',content:'x'}));
 });
+
+test('reports and plans have distinct events; await_input is not completed',()=>{const id='24104841239461888',reportId='a'.repeat(32),parse=x=>parseAgentEvent(JSON.stringify({sessionId:id,...x}),id);assert.deepEqual(parse({type:'text',content:'',report_data_id:reportId}),{kind:'report',id:reportId,content:''});assert.deepEqual(parse({type:'text',content:'plan',report_plan:true}),{kind:'report_plan',content:'plan'});assert.equal(parse({type:'end',turn_status:'await_input'}).status,'await_input');});

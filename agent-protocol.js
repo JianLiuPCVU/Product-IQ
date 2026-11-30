@@ -1,4 +1,5 @@
 // Pacvue Agent US protocol, verified in the extension console.
+import {validReportId} from './agent-report.js';
 export const AGENT_BASE = 'https://api.pacvue.com/chatgpt-plugin/';
 export function sessionIdFromText(raw) {
   const id = raw.trim();
@@ -32,7 +33,10 @@ export function parseAgentEvent(raw, session) {
   const id=m.sessionId??m.SessionId;
   if (id!=null && (typeof id!=='string'||id!==session)) throw Error('Agent session mismatch. Start a new chat.');
   if (m.type==='end') return {kind:'end',completed:m.turn_status==='completed',status:m.turn_status};
-  if (m.ask_user_question||m.custom||m.type==='CUSTOM'||m.report_plan||m.report_data_id||m.generated_sql) return {kind:'unsupported',type:m.type};
+  if (m.ask_user_question||m.custom||m.type==='CUSTOM'||m.generated_sql) return {kind:'unsupported',type:m.type};
+  if (m.type==='text'&&validReportId(m.report_data_id)) return {kind:'report',id:m.report_data_id,content:typeof m.content==='string'?m.content:''};
+  if (m.type==='text'&&m.report_plan===true&&!m.report_data_id) return {kind:'report_plan',content:typeof m.content==='string'?m.content:''};
+  if (m.report_data_id||m.report_plan) return {kind:'unsupported',type:m.type};
   if (m.type==='step'&&m.content&&typeof m.content==='object') return {kind:'step',content:m.content};
   if (m.type==='text'&&typeof m.content==='string'&&m.content!=='[DONE]') return {kind:'text',content:m.content};
   if (m.content==='[DONE]'||m.type==='feature_ins_followup') return {kind:'ignore'};
