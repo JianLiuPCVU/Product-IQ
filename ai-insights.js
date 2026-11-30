@@ -14,7 +14,36 @@ export function stockTrend(row){
  return {first:{time:first.time,value:first.value},last:{time:last.time,value:last.value},changePct:first.value>0?Math.round((last.value-first.value)/first.value*1000)/10:null,observations:points.length};
 }
 export function quickPrompt(s){
- return "Act as a retail operator's quick triage assistant, not a reporting tool. Use ONLY the supplied Product IQ snapshot. Start the answer immediately. Do not call tools, query data, look up accounts, create reports/charts, ask clarifying questions, or make changes. Answer two questions: Is there a material issue or opportunity worth attention now? What should the user do next? Prioritize one actionable finding; do not recap the metrics, dates, ASIN, or retailer. Lead with a verdict in natural language: attention recommended, no obvious issue in available data, or insufficient evidence to assess. Use at most one supporting number in BRIEF only if it explains the action. Recommend a specific check or next step, not generic advice. Example: 'Inventory may need attention. At the observed sales pace, coverage is limited; check inbound stock and replenishment lead time before the next order.' Do not turn estimates into confirmed shortages or prescribe an order quantity without lead time, safety stock and inbound data. If no clear issue is supported, say no obvious issue in available data and no immediate intervention indicated; do not invent one. If the evidence is insufficient, state which missing information would resolve it. Missing metrics are unavailable, not zero. Recorded zero traffic and sales can also mean reporting or availability issues; distinguish these from proven lack of demand. Do not infer trends from period totals without comparisons; use supplied first/last inventory observations only as net change, not proof of a continuous decline. Respect metric aggregation and units; do not compare shipment-based costs with order revenue as profit. No unsupported causal, benchmark or target claims. Observation counts alone do not prove complete coverage. Any inventory cover estimate uses the observed period sales pace, only if scope and units are comparable, and may be distorted by missing data or promotions. English, maximum 100 words across BRIEF and DETAILS.\nBRIEF:\nOne or two plain-text sentences, 18-35 words: verdict and next action (or no action indicated).\nDETAILS:\nAt most 2 short Markdown bullets: supporting evidence and the specific check or uncertainty. Do not simply repeat BRIEF.\nAt the end, return 2 relevant, short read-only follow-up questions using the native followup_suggestions card (question and answerMessage), if supported. Otherwise append a FOLLOWUPS: section with 2 plain question bullets. These are suggested questions only; do not execute them or perform any further analysis.\n\nProduct IQ metric snapshot (already authorized and loaded by the extension):\n"+JSON.stringify({retailer:s.product.retailer,market:s.product.countryCode,productId:s.product.id,range:s.range,mode:s.mode,comparison:s.comparison,metrics:s.metrics,unavailableSources:s.unavailableSources});
+ const retailer={amazon:'Amazon',walmart:'Walmart',target:'Target'}[s.product.retailer];
+ if(!retailer)throw Error('Unsupported retailer.');
+ const lines=[
+  'Based only on the following '+retailer+' product performance data, provide a brief business insight and recommend whether any action is needed.',
+  'Period: '+s.range.start+' to '+s.range.end,
+  'Data mode: '+s.mode,
+  'Comparison: '+(s.comparison?s.compare+' ('+s.comparison.start+' to '+s.comparison.end+')':'None'),
+  ...s.metrics.map(m=>{
+   let line=m.metric+': '+m.value;
+   if(m.basis)line+=' ('+m.basis+')';
+   if(Number.isFinite(m.observations))line+='; valid observations: '+m.observations;
+   if(m.comparison!=null)line+='; comparison: '+m.comparison;
+   if(m.stockTrend){const t=m.stockTrend;line+='; first stock: '+t.first.value+' at '+t.first.time+'; last stock: '+t.last.value+' at '+t.last.time+(t.changePct==null?'':'; net stock change: '+t.changePct+'%')}
+   return line;
+  }),
+  ...(s.unavailableSources?.length?['Unavailable sources: '+s.unavailableSources.join(', ')]:[]),
+  '',
+  'Do not query additional data or make changes. Do not call tools. Start with the business verdict and a specific next action, or say no immediate action is indicated. Do not recap the metrics or invent a problem. Missing metrics are unavailable, not zero. Recorded zeros may reflect reporting gaps. Avoid unsupported benchmarks, causal claims, profit conclusions from unlike metrics, or confirmed stockout predictions. Inventory coverage is an estimate at the observed sales pace; check inbound stock and lead time before recommending replenishment. Without comparisons, do not infer a trend from totals.',
+  '',
+  'Reply in English in this format:',
+  'BRIEF: 18–35 words, verdict and next action.',
+  'DETAILS: Up to two short bullets with evidence or uncertainty.',
+  'FOLLOWUPS: Two relevant read-only questions (or native suggested-question cards). Do not execute them.'
+ ];
+ return productPrompt(lines.join('\n'),s.product,s.range);
+}
+export function quickFailureCode(text,status){
+ if(/^\s*(?:⚠️?\s*)?(?:\*\*)?Request Not Supported(?:\*\*)?\s*:/i.test(text))return 'request_not_supported';
+ if(status==='await_input')return 'await_input';
+ return 'incomplete_response';
 }
 export function splitInsight(text){
  const m=text.match(/(?:^|\n)\s*(?:#{1,6}\s*)?\*{0,2}BRIEF\*{0,2}\s*:\s*\*{0,2}\s*([\s\S]*?)(?:\n\s*(?:#{1,6}\s*)?\*{0,2}DETAILS\*{0,2}\s*:\s*\*{0,2}\s*|$)/i);
@@ -68,7 +97,7 @@ async function runQuick(api,owner,s,signal,onProgress){
    if(event.kind==='step'){onProgress?.({stage:quickStepLabel(event)})}
    else if(event.kind==='text'||event.kind==='interaction'){if(event.content&&firstTextAt===null)firstTextAt=performance.now();answer+=event.content||'';if(event.suggestions)suggestions=event.suggestions;if(answer.length>20000)throw Error('AI response exceeded preview limit.');if(event.questions)throw Error('AI requested clarification. Use Ask AI instead.');const brief=streamingBrief(answer);if(brief.complete&&briefAt===null&&brief.text)briefAt=performance.now();onProgress?.({stage:brief.complete?'Finishing details and suggested questions…':'Generating summary…',brief:brief.text,complete:brief.complete})}
    else if(['report','report_plan','unsupported'].includes(event.kind))throw Error('AI returned an unsupported response for quick analysis.');
-   else if(event.kind==='end'){if(!event.completed||!answer.trim())throw Error('AI did not return a completed summary.');finish(null,{answer,suggestions})}
+   else if(event.kind==='end'){const code=quickFailureCode(answer,event.status);if(code==='request_not_supported'||!event.completed||!answer.trim()){const error=Error('AI did not return a completed summary.');error.quickCode=code;throw error}finish(null,{answer,suggestions})}
   }catch(e){finish(e)}};
   ws.onerror=()=>finish(Error('AI connection failed.'));ws.onclose=()=>finish(Error('AI connection closed before the summary completed.'));
  });
@@ -141,7 +170,7 @@ export function installAIInsights({api,agent,container,getSnapshot}){
   timer=setTimeout(async()=>{timer=null;const snapshot=getSnapshot();if(!enabled||key!==next||historyOwner(api.session)!==owner||!snapshot?.ready||!snapshot.metrics.length||insightKey(owner,snapshot)!==next)return;
    const c=new AbortController();request=c;render();
    try{const item=await runQuick(api,owner,snapshot,AbortSignal.any([c.signal,AbortSignal.timeout(90000)]),progress=>{if(request!==c||key!==next||!enabled||historyOwner(api.session)!==owner)return;if(typeof progress.brief==='string'&&progress.brief)previewBrief=progress.brief;if(progress.complete)briefComplete=true;if(progress.stage)progressStage=progress.stage;if(!progressFrame)progressFrame=requestAnimationFrame(()=>{progressFrame=0;if(request===c&&key===next&&enabled&&historyOwner(api.session)===owner)render()})});if(request!==c||key!==next||historyOwner(api.session)!==owner)return;result=item;cache.set(next,item);while(cache.size>12)cache.delete(cache.keys().next().value)}
-   catch(e){if(request===c&&!c.signal.aborted&&key===next&&historyOwner(api.session)===owner)failed='Quick analysis unavailable. Try again or turn Auto off to Ask AI.'}
+   catch(e){if(request===c&&!c.signal.aborted&&key===next&&historyOwner(api.session)===owner){const reason=e?.quickCode||'other_failure';console.info('[Product IQ] AI Insights failed', {retailer:snapshot.product.retailer,reason});failed=reason==='request_not_supported'?'Agent could not process this quick analysis. Try again or turn Auto off to Ask AI.':'Quick analysis unavailable. Try again or turn Auto off to Ask AI.'}}
    finally{if(request===c){request=null;previewBrief='';progressStage='';briefComplete=false;if(progressFrame){cancelAnimationFrame(progressFrame);progressFrame=0}render()}}
   },700);render();
  }

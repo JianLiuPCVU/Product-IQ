@@ -100,7 +100,7 @@ export function installAgent({api,getContext,onAccountChanged}){
   const [tab]=await chrome.tabs.query({active:true,currentWindow:true});const product=identifyProduct(tab?.url||'');const known=getContext();
   return {product,range:product&&productKey(product)===productKey(known.product)&&known.authorized?{...known.range}:null}
  }
- async function refreshContext(){const serial=++contextSerial;try{const c=await readContext();if(serial!==contextSerial)return;const p=c.product;attach.disabled=!p;ctxText.textContent=p?('Include current product: '+p.retailer+' '+p.countryCode+' · '+p.id+(c.range?' · '+c.range.start+' to '+c.range.end:'')+(p.retailer!=='amazon'?' (retailer context unverified)':'')):'No product page · general chat'}catch{if(serial===contextSerial){attach.disabled=true;ctxText.textContent='Current product unavailable'}}}
+ async function refreshContext(){const serial=++contextSerial;try{const c=await readContext();if(serial!==contextSerial)return;const p=c.product;attach.disabled=!p;ctxText.textContent=p?('Include current product: '+p.retailer+' '+p.countryCode+' · '+p.id+(c.range?' · '+c.range.start+' to '+c.range.end:'')+(p.retailer==='target'?' (retailer context unverified)':'')):'No product page · general chat'}catch{if(serial===contextSerial){attach.disabled=true;ctxText.textContent='Current product unavailable'}}}
  function arm(g){clearTimeout(timeout);timeout=setTimeout(()=>{if(g!==generation||!busy)return;close();finish('No response for 5 minutes. The server may still be working; no automatic resend.',true)},300000)}
  function receive(event,g,ws){
   if(g!==generation||socket!==ws||!busy||!turn)return;
