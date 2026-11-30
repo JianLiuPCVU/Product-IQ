@@ -45,3 +45,6 @@ Prompt shortened to 25–40-word brief, up to two one-sentence details, 120 word
 
 ## 4.1.2 live AI Insights progress
 Shows actual connection milestones and public Agent step labels before answer text arrives, then streams BRIEF progressively, with a finishing-details status until end. Detailed step content is not displayed. Partial section headers and detail/follow-up text are excluded from the summary preview. Updates are coalesced per animation frame, cancelled on context/account changes or Auto off. View details still opens only a completed session. No extra requests or change to backend processing latency. Timing footer remains available for measurement.
+
+## 4.1.3 AI Insights loading treatment
+Active Auto generation uses a warm animated top accent, pulsing sparkle, bouncing dots, and shimmering three-line skeleton until the brief begins. Streaming text replaces the skeleton with an inline typing cursor; completed brief retains the live status while details finish. Stable loading DOM preserves animation continuity across chunks. Animation stops for completed, failed, hidden, manual, or no-data states and respects reduced-motion preferences. No simulated percentages, extra requests, or changes to the Agent prompt/protocol/cache.

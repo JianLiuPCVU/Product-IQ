@@ -77,18 +77,35 @@ export function installAIInsights({api,agent,container,getSnapshot}){
  toggle.type='checkbox';toggle.checked=true;toggle.setAttribute('aria-label','Automatically analyze loaded product data');toggleLabel.append(toggle,el('span','Auto'));header.append(title,toggleLabel);container.append(header,content,note);
  let enabled=true,initialized=false,current=null,key=null,request=null,result=null,previewBrief='',progressStage='',briefComplete=false,progressFrame=0,failed=null,account=null,timer=null,opening=false;
  const cache=new Map(),ttl=5*60*1000;
+ // Keep the loading DOM alive between fragments so CSS animations never restart.
+ const loadingView=el('div',null,'aii-loading'),loadingStatus=el('div',null,'aii-live-status'),spark=el('span','✦','aii-live-spark'),stageText=el('span',null,'aii-stage-text'),dots=el('span',null,'aii-live-dots'),skeleton=el('div',null,'aii-skeleton'),liveText=el('p',null,'aii-live-text');
+ spark.setAttribute('aria-hidden','true');dots.setAttribute('aria-hidden','true');skeleton.setAttribute('aria-hidden','true');
+ for(let i=0;i<3;i++){dots.append(el('i'));skeleton.append(el('i'))}
+ stageText.setAttribute('role','status');stageText.setAttribute('aria-live','polite');
+ loadingStatus.append(spark,stageText,dots);loadingView.append(loadingStatus,skeleton,liveText);
+ function showLoading(stage,brief='',complete=false){
+  container.dataset.generating='true';container.setAttribute('aria-busy','true');
+  if(stageText.textContent!==stage)stageText.textContent=stage;
+  skeleton.hidden=!!brief;liveText.hidden=!brief;liveText.classList.toggle('aii-streaming',!!brief&&!complete);
+  if(liveText.textContent!==brief)liveText.textContent=brief;
+  if(content.firstChild!==loadingView||content.childNodes.length!==1)content.replaceChildren(loadingView);
+ }
+ function stopLoading(){delete container.dataset.generating;container.setAttribute('aria-busy','false')}
  function cancel(){previewBrief='';progressStage='';briefComplete=false;if(progressFrame){cancelAnimationFrame(progressFrame);progressFrame=0}clearTimeout(timer);timer=null;if(request){request.abort();request=null}}
  function manual(s){content.replaceChildren(el('strong','Ask AI','aii-ask'));for(const question of QUICK_QUESTIONS){const b=btn(question+' ↗','aii-question');b.disabled=!s||!s.product||!historyOwner(api.session)||opening;b.onclick=async()=>{if(opening)return;opening=true;try{const ok=await agent.startFromInsights(question,{product:s.product,range:s.range});if(!ok)note.textContent='Finish your current Agent reply or clear your draft before starting a new chat.'}finally{opening=false}};content.append(b)}}
  function render(){
-  container.hidden=!current?.product||api.session?.platform!=='US';if(container.hidden)return;toggle.checked=enabled;note.textContent='';
+  container.hidden=!current?.product||api.session?.platform!=='US';if(container.hidden){stopLoading();return}toggle.checked=enabled;note.textContent='';
+  if(!initialized||!account||!enabled||result||failed||current.ready&&!current.metrics.length)stopLoading();
   if(!initialized){content.replaceChildren(el('p','Loading AI Insights preferences…'));return}
   if(!account){content.replaceChildren(el('p','AI Insights requires a verified account.'));return}
   if(!enabled){manual(current);return}
   if(result){const details=btn('View details →','aii-link');details.disabled=opening;details.onclick=async()=>{if(opening)return;const expected=key,r=result,owner=account;opening=true;details.disabled=true;try{if(expected!==key||owner!==historyOwner(api.session))return;const ok=await agent.openInsight(r.record,owner);if(!ok&&expected===key)note.textContent='Finish your current Agent reply or clear your draft before opening this analysis.'}catch{if(expected===key)note.textContent='Could not open the analysis. Please retry.'}finally{opening=false;if(expected===key)details.disabled=false}};
    content.replaceChildren(el('p',result.brief),details);note.textContent=current.range.start+' to '+current.range.end+' · '+current.mode+(current.compare!=='None'?' · '+current.compare:'')+' · AI-generated · '+(result.timing.totalMs/1000).toFixed(1)+'s';return}
-  if(request){const progress=el('div',null,'aii-progress');const dot=el('span',null,'aii-progress-dot');dot.setAttribute('aria-hidden','true');progress.append(dot,el('span',previewBrief&&!briefComplete?'Generating summary…':briefComplete?'Finishing details and suggested questions…':progressStage||'Analyzing product performance…'));const nodes=[];if(previewBrief)nodes.push(el('p',previewBrief));nodes.push(progress);content.replaceChildren(...nodes);return}
+  if(request){showLoading(previewBrief&&!briefComplete?'Generating summary…':briefComplete?'Finishing details and suggested questions…':progressStage||'Analyzing product performance…',previewBrief,briefComplete);return}
   if(failed){const retry=btn('Retry','aii-link');retry.onclick=()=>{failed=null;update()};content.replaceChildren(el('p',failed),retry);return}
-  content.replaceChildren(el('p',!current.ready?'Waiting for product metrics…':!current.metrics.length?'No available performance data to analyze.':request?'Analyzing product performance…':'Preparing AI analysis…'));
+  if(!current.ready){showLoading('Waiting for product metrics…');return}
+  if(!current.metrics.length){stopLoading();content.replaceChildren(el('p','No available performance data to analyze.'));return}
+  showLoading('Preparing AI analysis…');
  }
  function update(){
   const s=getSnapshot(),owner=historyOwner(api.session),next=s?.product&&owner?insightKey(owner,s):null;

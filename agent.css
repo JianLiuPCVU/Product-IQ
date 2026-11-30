@@ -129,3 +129,25 @@ body.agent-mode .agent-nav{flex:none}
 .aii-progress-dot{width:7px;height:7px;border-radius:50%;background:#e87824;flex:0 0 7px;animation:aii-pulse 1.35s ease-in-out infinite}
 @keyframes aii-pulse{0%,100%{opacity:.35}50%{opacity:1}}
 @media(prefers-reduced-motion:reduce){.aii-progress-dot{animation:none}}
+
+/* 4.1.3: recognizable AI generation state, no simulated percent or progress. */
+.aii-card[data-generating="true"]{border-color:#efb581;box-shadow:0 0 0 1px #ed872e16;position:relative}
+.aii-card[data-generating="true"]::before{content:'';position:absolute;top:-1px;left:8px;right:8px;height:3px;border-radius:4px;background:linear-gradient(90deg,#f9d9bd 0%,#ed872e 35%,#fff2dc 50%,#ed872e 65%,#f9d9bd 100%);background-size:220% 100%;animation:aii-edge-flow 1.8s linear infinite;pointer-events:none}
+.aii-loading{display:flex;flex-direction:column;gap:10px;min-width:0}
+.aii-live-status{display:flex;align-items:center;gap:8px;min-height:26px;color:#a24b13;font-size:13px;font-weight:550}
+.aii-live-spark{display:inline-flex;align-items:center;justify-content:center;flex:0 0 26px;width:26px;height:26px;border-radius:8px;background:#ffebd6;color:#d67425;font-size:21px;line-height:1;animation:aii-spark 1.6s ease-in-out infinite}
+.aii-stage-text{min-width:0;overflow-wrap:anywhere}
+.aii-live-dots{display:inline-flex;gap:3px;align-items:center;flex-shrink:0}
+.aii-live-dots i{width:5px;height:5px;border-radius:50%;background:#df822f;animation:aii-dot-bounce 1.2s ease-in-out infinite}
+.aii-live-dots i:nth-child(2){animation-delay:.15s}.aii-live-dots i:nth-child(3){animation-delay:.3s}
+.aii-skeleton{display:flex;flex-direction:column;gap:8px;padding:2px 0 7px}
+.aii-skeleton i{display:block;height:10px;border-radius:5px;background:linear-gradient(100deg,#f0e6dc 15%,#ffdab5 45%,#fff3e5 53%,#f0e6dc 80%);background-size:250% 100%;animation:aii-shimmer 1.65s linear infinite}
+.aii-skeleton i:nth-child(2){width:87%;animation-delay:.12s}.aii-skeleton i:nth-child(3){width:62%;animation-delay:.24s}
+.aii-live-text{min-height:2.8em}
+.aii-live-text.aii-streaming::after{content:'';display:inline-block;width:2px;height:1em;background:#d67425;margin-left:3px;vertical-align:-.1em;animation:aii-cursor .9s steps(2,start) infinite}
+@keyframes aii-edge-flow{from{background-position:220% 0}to{background-position:0 0}}
+@keyframes aii-shimmer{from{background-position:250% 0}to{background-position:0 0}}
+@keyframes aii-spark{0%,100%{transform:scale(.94);box-shadow:0 0 0 0 #ed872e25}50%{transform:scale(1.10);box-shadow:0 0 0 5px #ed872e16}}
+@keyframes aii-dot-bounce{0%,65%,100%{transform:translateY(0);opacity:.48}30%{transform:translateY(-4px);opacity:1}}
+@keyframes aii-cursor{to{opacity:0}}
+@media(prefers-reduced-motion:reduce){.aii-card[data-generating="true"]::before,.aii-live-spark,.aii-live-dots i,.aii-skeleton i,.aii-live-text.aii-streaming::after{animation:none}}
