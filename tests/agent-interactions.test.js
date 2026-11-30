@@ -1,0 +1,7 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {normalizeQuestions,normalizeSuggestions,composeAnswers} from '../agent-interactions.js';
+const raw=[{questionId:'q1',header:'Retailer',question:'Choose a retailer',multiSelect:false,options:[{optionId:'A',label:'Amazon',answerMessage:'Retailer: Amazon'}],allowOther:true,otherOptionId:'B'},{questionId:'q2',header:'Metrics',question:'Choose metrics',multiSelect:true,options:[{optionId:'A',label:'Sales',answerMessage:'Metrics: Sales'},{optionId:'B',label:'Units',answerMessage:'Metrics: Units'}]}];
+test('compose uses server answerMessage and requires each question',()=>{const q=normalizeQuestions(raw),s=new Map([['q1',{ids:['A']}],['q2',{ids:['A','B']}]]);assert.equal(composeAnswers(q,s),'Retailer: Amazon\nMetrics: Sales\nMetrics: Units');s.delete('q2');assert.equal(composeAnswers(q,s),null)});
+test('other and single selection validation',()=>{const q=normalizeQuestions(raw),s=new Map([['q1',{ids:['B'],other:'Target'}],['q2',{ids:['A']}]]);assert.equal(composeAnswers(q,s),'Retailer: Target\nMetrics: Sales');s.get('q1').ids=['A','B'];assert.equal(composeAnswers(q,s),null);assert.equal(normalizeQuestions([raw[0],raw[0]]),null)});
+test('suggestions preserve question and answer separately',()=>{assert.deepEqual(normalizeSuggestions([{question:'Label',answerMessage:'Actual text'}]),[{question:'Label',answerMessage:'Actual text'}]);assert.equal(normalizeSuggestions([{question:'Missing answer'}]),null)});

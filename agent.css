@@ -86,3 +86,21 @@ body.agent-mode .agent-nav{flex:none}
  .agent-bar button,.agent-form button{padding-block:4px}
  .agent-view>.agent-note{font-size:11px}
 }
+
+/* Dynamic question cards and review-before-send follow-ups. */
+.agent-interactions:empty{display:none}
+.agent-interactions{display:flex;flex-direction:column;gap:10px;min-width:0}
+.agent-interaction{border:1px solid #e1e6eb;border-radius:8px;padding:11px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.agent-question-fields{display:flex;flex-direction:column;gap:12px}
+.agent-question{min-width:0;margin:0;padding:8px;border:1px solid #e1e6eb;border-radius:7px}
+.agent-question legend{font-size:13px;font-weight:650;padding:0 4px;max-width:100%;overflow-wrap:anywhere}
+.agent-question p{margin:0 0 7px;font-size:13px}
+.agent-question .agent-choice{display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.45;font-weight:450;margin:6px 0;padding:6px;border-radius:5px;background:#f7f8fa;cursor:pointer}
+.agent-choice:has(input:checked){background:#fff0e4}
+.agent-choice input{width:auto;margin:3px 0 0;padding:0;accent-color:#df7627;flex-shrink:0}
+.agent-choice>span{min-width:0;overflow-wrap:anywhere}
+.agent-choice small{margin-top:3px}
+.agent-question>input{font-size:13px}
+.agent-interaction>.agent-secondary{align-self:flex-start}
+.agent-suggestion{background:#f4f6f8;text-align:left;white-space:normal;overflow-wrap:anywhere;line-height:1.5;color:#34465b;font-weight:450}
+.agent-suggestion:hover:not(:disabled){background:#fff0e4;color:#a24b13}
