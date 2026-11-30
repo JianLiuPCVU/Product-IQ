@@ -92,7 +92,19 @@ export function installAIInsights({api,agent,container,getSnapshot}){
  }
  function stopLoading(){delete container.dataset.generating;container.setAttribute('aria-busy','false')}
  function cancel(){previewBrief='';progressStage='';briefComplete=false;if(progressFrame){cancelAnimationFrame(progressFrame);progressFrame=0}clearTimeout(timer);timer=null;if(request){request.abort();request=null}}
- function manual(s){content.replaceChildren(el('strong','Ask AI','aii-ask'));for(const question of QUICK_QUESTIONS){const b=btn(question+' ↗','aii-question');b.disabled=!s||!s.product||!historyOwner(api.session)||opening;b.onclick=async()=>{if(opening)return;opening=true;try{const ok=await agent.startFromInsights(question,{product:s.product,range:s.range});if(!ok)note.textContent='Finish your current Agent reply or clear your draft before starting a new chat.'}finally{opening=false}};content.append(b)}}
+ function manual(s){
+  const row=el('div',null,'aii-quick-row'),heading=el('strong','Ask AI','aii-ask'),questions=el('div',null,'aii-quick-actions');
+  const labels=['Performance','Sales drivers','Opportunities'];
+  questions.setAttribute('role','group');questions.setAttribute('aria-label','Suggested product questions');
+  QUICK_QUESTIONS.forEach((question,i)=>{
+   const b=btn(labels[i]||question,'aii-question aii-quick-chip');
+   b.append(el('span','↗','aii-chip-arrow'));b.lastChild.setAttribute('aria-hidden','true');b.title=question;b.setAttribute('aria-label',question);
+   b.disabled=!s||!s.product||!historyOwner(api.session)||opening;
+   b.onclick=async()=>{if(opening)return;opening=true;try{const ok=await agent.startFromInsights(question,{product:s.product,range:s.range});if(!ok)note.textContent='Finish your current Agent reply or clear your draft before starting a new chat.'}finally{opening=false}};
+   questions.append(b)
+  });
+  row.append(heading,questions);content.replaceChildren(row)
+ }
  function render(){
   container.hidden=!current?.product||api.session?.platform!=='US';if(container.hidden){stopLoading();return}toggle.checked=enabled;note.textContent='';
   if(!initialized||!account||!enabled||result||failed||current.ready&&!current.metrics.length)stopLoading();

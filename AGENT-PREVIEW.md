@@ -48,3 +48,6 @@ Shows actual connection milestones and public Agent step labels before answer te
 
 ## 4.1.3 AI Insights loading treatment
 Active Auto generation uses a warm animated top accent, pulsing sparkle, bouncing dots, and shimmering three-line skeleton until the brief begins. Streaming text replaces the skeleton with an inline typing cursor; completed brief retains the live status while details finish. Stable loading DOM preserves animation continuity across chunks. Animation stops for completed, failed, hidden, manual, or no-data states and respects reduced-motion preferences. No simulated percentages, extra requests, or changes to the Agent prompt/protocol/cache.
+
+## 4.1.4 compact manual AI Insights shortcuts
+Auto-off mode uses short Performance, Sales drivers and Opportunities chips beside Ask AI; they wrap naturally on narrower panels. Full original questions remain in native tooltips and accessible button labels, and the exact same prompts are sent with the existing product/date context. No request, Auto generation, or Agent behavior changes.

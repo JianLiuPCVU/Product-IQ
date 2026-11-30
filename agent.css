@@ -151,3 +151,11 @@ body.agent-mode .agent-nav{flex:none}
 @keyframes aii-dot-bounce{0%,65%,100%{transform:translateY(0);opacity:.48}30%{transform:translateY(-4px);opacity:1}}
 @keyframes aii-cursor{to{opacity:0}}
 @media(prefers-reduced-motion:reduce){.aii-card[data-generating="true"]::before,.aii-live-spark,.aii-live-dots i,.aii-skeleton i,.aii-live-text.aii-streaming::after{animation:none}}
+
+/* 4.1.4: compact manual shortcuts, full prompts retained in tooltips. */
+.aii-quick-row{display:flex;flex-wrap:wrap;align-items:center;gap:5px 9px;min-width:0}
+.aii-quick-row .aii-ask{flex:0 0 auto;white-space:nowrap;font-size:12px}
+.aii-quick-actions{display:flex;flex:1 1 auto;flex-wrap:wrap;align-items:center;gap:5px;min-width:0}
+.aii-quick-actions .aii-quick-chip{display:inline-flex;align-items:center;justify-content:center;gap:4px;width:auto;max-width:100%;min-height:28px;padding:4px 8px;border:1px solid #e7d9c9;border-radius:14px;background:#fff;color:#46566a;line-height:1.35;white-space:normal;text-align:center;overflow-wrap:anywhere;font-size:12px}
+.aii-quick-actions .aii-quick-chip:hover:not(:disabled){background:#fff0e4;color:#a24b13;border-color:#edb68b}
+.aii-chip-arrow{flex-shrink:0;font-size:11px;color:#a24b13}
