@@ -123,3 +123,9 @@ body.agent-mode .agent-nav{flex:none}
 .aii-ask{font-size:13px;color:#46566a}
 .aii-question{text-align:left;background:#fff;border:1px solid #e7e1da;font-size:12px;font-weight:500;padding:7px 8px;color:#46566a}
 .aii-question:hover:not(:disabled){background:#fff0e4;color:#a24b13}
+
+/* AI Insights: live progress stays compact inside the summary card. */
+.aii-progress{display:flex;align-items:center;gap:7px;color:#687584;font-size:12px;line-height:1.45;min-height:18px}
+.aii-progress-dot{width:7px;height:7px;border-radius:50%;background:#e87824;flex:0 0 7px;animation:aii-pulse 1.35s ease-in-out infinite}
+@keyframes aii-pulse{0%,100%{opacity:.35}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.aii-progress-dot{animation:none}}
