@@ -150,8 +150,9 @@ export function installAgent({api,getContext,onAccountChanged}){
   ws.onclose=e=>{if(socket===ws&&g===generation){debugEvent('CONNECTION','WebSocket closed · code '+e.code);socket=null;socketToken=null;if(busy)finish('Agent disconnected. Your message may have been processed; no automatic resend.',true);else controls()}};
   return ws
  }
- form.onsubmit=async e=>{
-  e.preventDefault();const question=input.value.trim();if(!question||busy||loading||!eligible()||invalidSession)return;
+ form.onsubmit=e=>{e.preventDefault();submitQuestion(input.value.trim())};
+ async function submitQuestion(question,override=null){
+  if(!question||busy||loading||!eligible()||invalidSession)return;
   const g=generation,include=attach.checked;deactivateInteractions();busy=true;controls();showNotice('');
   abort=new AbortController();const signal=abort.signal;
   if(log.querySelector('.agent-empty'))log.replaceChildren();
@@ -159,7 +160,7 @@ export function installAgent({api,getContext,onAccountChanged}){
   const assistant=el('article',null,'agent-assistant'),stepPanel=el('details',null,'agent-step-panel'),stepSummary=el('summary','Analyzing…'),steps=el('div',null,'agent-steps'),answer=el('div',null,'agent-answer'),status=el('small','Preparing connection…','agent-note');stepPanel.hidden=true;stepPanel.open=true;stepPanel.append(stepSummary,steps);
   const reports=el('div',null,'agent-reports'),interactions=el('div',null,'agent-interactions');assistant.append(el('strong','Pacvue Agent','agent-name'),stepPanel,answer,status,reports,interactions);log.append(user,assistant);turn={text:'',steps,stepPanel,stepSummary,answer,status,reports,interactions,questions:null,suggestions:null,reportIds:[],reportPlan:false,step:null,frame:0,unsupported:false,sent:false};input.value='';scroll(true);
   try{
-   const c=include?await readContext():{product:null,range:null};if(g!==generation)return;
+   const c=override||(include?await readContext():{product:null,range:null});if(g!==generation)return;
    contextLine.textContent=c.product?'Context: '+c.product.retailer+' '+c.product.countryCode+' · '+c.product.id+(c.range?' · '+c.range.start+' to '+c.range.end:''):'';
    await api.ready();if(g!==generation)return;
    if(!eligible()||identity!==accountKey())throw Error('Account changed. Start a new chat.');
@@ -185,5 +186,18 @@ export function installAgent({api,getContext,onAccountChanged}){
  window.addEventListener('pagehide',()=>{generation++;cancelReports();abort?.abort();close()});
  // Clear the visible conversation if another panel signs out or changes account.
  chrome.storage.onChanged.addListener((changes,area)=>{if(area!=='local'||!changes.session)return;const next=changes.session.newValue;if(api.session&&owner&&(!next||historyOwner(next)!==owner)){onAccountChanged?.()}});
- reset();select(false);return {sync,reset,refreshContext};
+ async function openInsight(r,key){
+  if(busy||loading||input.value.trim()||!eligible()||!owner||owner!==key||accountKey()!==key)return false;
+  if(session===r.id){select(true);return true}
+  const existing=records.find(x=>x.id===r.id);
+  if(existing){await chooseHistory(existing);if(owner!==key||session!==r.id)return false;select(true);return true}
+  const g=generation;loading=true;controls();
+  try{await persist(r,key);if(g!==generation||accountKey()!==key)return false;await setActive(key,r.id);if(g!==generation||accountKey()!==key)return false;reset();restore(r);select(true);return true}
+  finally{if(g===generation){loading=false;controls()}}
+ }
+ function startFromInsights(question,c){
+  if(busy||loading||input.value.trim()||!eligible()||!owner||accountKey()!==owner)return false;
+  reset();select(true);submitQuestion(question,c);return true;
+ }
+ reset();select(false);return {sync,reset,refreshContext,openInsight,startFromInsights};
 }
