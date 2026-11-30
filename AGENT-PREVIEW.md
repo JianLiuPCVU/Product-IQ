@@ -16,3 +16,6 @@ This is a POC, not a release. No history sync, persistent chat, stop-generation,
 
 ## Development
 Switch to feature/agent and load the repository root as an unpacked extension. Run npm test with Node.js. Main remains the 3.4.1 baseline.
+
+## 4.0.1 reconnect test
+On a general webpage, send a harmless conversation-only reference code (do not ask to save it in long-term memory). After the reply completes, click **Disconnect (test)**. This closes the current socket without clearing the session ID or UI history. Ask for the reference code again; the next send opens a new WebSocket and sends only that question with the original session ID. No history is resent. The control is disabled during generation. This is not a side-panel persistence or server cancellation test.

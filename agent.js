@@ -34,7 +34,8 @@ export function installAgent({api,getContext}){
  nav.setAttribute('aria-label','Product IQ modules');nav.append(insightTab,agentTab);
  insights.append(...Array.from(workspace.children));const view=el('section',null,'agent-view');view.hidden=true;workspace.append(nav,insights,view);
  const bar=el('div',null,'agent-bar'),state=el('span','Ready','agent-state'),newChat=button('New chat','agent-secondary');
- bar.append(state,newChat);
+ const disconnect=button('Disconnect (test)','agent-secondary');
+ bar.append(state,disconnect,newChat);
  const ctx=el('label',null,'agent-context'),attach=el('input'),ctxText=el('span','Checking current product…');attach.type='checkbox';attach.checked=true;ctx.append(attach,ctxText);
  const warning=el('small','US Preview · Use read-only questions. Business action cards are not supported.','agent-note');
  const log=el('div',null,'agent-log');log.setAttribute('role','log');log.setAttribute('aria-live','off');
@@ -44,7 +45,7 @@ export function installAgent({api,getContext}){
  const tz=()=>Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';
  const accountKey=()=>api.session?JSON.stringify([api.session.platform,api.session.userName??null]):null;
  const eligible=()=>api.session?.platform==='US';
- function controls(){send.disabled=busy||!eligible()||invalidSession;input.disabled=!eligible()||invalidSession;newChat.disabled=busy||!eligible();state.textContent=!eligible()?'US accounts only':busy?'Working…':invalidSession?'Start a new chat':socket?.readyState===WebSocket.OPEN?'Connected':'Ready';}
+ function controls(){send.disabled=busy||!eligible()||invalidSession;input.disabled=!eligible()||invalidSession;newChat.disabled=busy||!eligible();disconnect.disabled=busy||!eligible()||invalidSession||!session||socket?.readyState!==WebSocket.OPEN;state.textContent=!eligible()?'US accounts only':busy?'Working…':invalidSession?'Start a new chat':socket?.readyState===WebSocket.OPEN?'Connected':'Ready';}
  function scroll(){if(selected)log.scrollTop=log.scrollHeight}
  function showNotice(s){notice.textContent=s}
  function close(){const old=socket;socket=null;socketToken=null;if(old){old.onmessage=null;old.onclose=null;old.onerror=null;try{old.close()}catch{}}}
@@ -118,6 +119,7 @@ export function installAgent({api,getContext}){
    status.textContent='';ws.send(chatPayload(session,productPrompt(question,c.product,c.range)));arm(g);
   }catch(err){if(g!==generation)return;close();finish(err?.name==='TimeoutError'?'Agent request timed out.':(err?.message||'Agent request failed.').replace(/(?:wss|https):\/\/\S+/gi,'[redacted URL]'),true)}
  };
+ disconnect.onclick=()=>{if(disconnect.disabled||busy||!session)return;close();controls();showNotice('Test: WebSocket disconnected. Session ID retained. Send a follow-up to reconnect.');input.focus()};
  newChat.onclick=()=>{if(busy)return;reset();refreshContext();input.focus()};
  input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!send.disabled)form.requestSubmit()}});
  insightTab.onclick=()=>select(false);agentTab.onclick=()=>select(true);
