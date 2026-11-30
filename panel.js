@@ -18,7 +18,7 @@ let pending=null,current=null,controller=null,sequence=0,authorized=false,catalo
 let compareMode='None';
 const grains={'Real Time':'H','History':'D',walmart:'D',target:'D'};
 let sourceControllers=[],dataEpoch=0,loaded={},errors={},states={},selection={'Real Time':[],'History':[],walmart:[],target:[]},detailExpanded=false,touched={'Real Time':false,'History':false,walmart:false,target:false};
-const agent=installAgent({api,getContext:()=>({product:current,authorized,range})});
+const agent=installAgent({api,getContext:()=>({product:current,authorized,range}),onAccountChanged:()=>{api.epoch++;api.session=null;navigationCheck++;sequence++;controller?.abort();cancelData();authorized=false;current=null;$('dashboard').hidden=true;$('context').replaceChildren();$('status').textContent='';screen();$('loginError').textContent='Account changed in another panel. Reopen Product IQ or sign in again.'}});
 function node(tag,text,className){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(className)e.className=className;return e}
 function screen(){agent.sync();const logged=!!api.session;if(!logged)analytics.reset();$('login').hidden=logged;$('workspace').hidden=!logged;$('headerAccount').hidden=!logged;$('account').textContent=logged?`${api.session.platform} · ${api.session.userName||'Signed in'}`:''}
 function busy(value){for(const e of document.querySelectorAll('#login button,#login input,#login select'))e.disabled=value}

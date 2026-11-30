@@ -29,7 +29,7 @@ function markdown(target,raw){
  }
  target.replaceChildren(root);
 }
-export function installAgent({api,getContext}){
+export function installAgent({api,getContext,onAccountChanged}){
  const workspace=document.getElementById('workspace'),insights=el('div'),nav=el('nav',null,'agent-nav');
  const insightTab=button('Product Insights'),agentTab=button('Pacvue Agent');
  nav.setAttribute('aria-label','Product IQ modules');nav.append(insightTab,agentTab);
@@ -138,6 +138,6 @@ export function installAgent({api,getContext}){
  chrome.tabs.onUpdated.addListener((id,change,tab)=>{if(selected&&tab.active&&change.url)refreshContext()});
  window.addEventListener('pagehide',()=>{generation++;abort?.abort();close()});
  // Clear the visible conversation if another panel signs out or changes account.
- chrome.storage.onChanged.addListener((changes,area)=>{if(area!=='local'||!changes.session)return;const next=changes.session.newValue;if(!next||(historyOwner(next)!==owner&&owner)){reset();owner=null;records=[];historyError='Account changed in another panel. Reopen Product IQ to continue.';showNotice('');api.session=null;controls();select(false)}});
+ chrome.storage.onChanged.addListener((changes,area)=>{if(area!=='local'||!changes.session)return;const next=changes.session.newValue;if(api.session&&owner&&(!next||historyOwner(next)!==owner)){onAccountChanged?.()}});
  reset();select(false);return {sync,reset,refreshContext};
 }
