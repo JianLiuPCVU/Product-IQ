@@ -56,8 +56,8 @@ export function installAgent({api,getContext,onAccountChanged}){
  let owner=null,records=[],record=null,loading=false,historyError='';
  const reportRequests=new Set();
  function cancelReports(){for(const c of reportRequests)c.abort();reportRequests.clear()}
- function reportCard(parent,id,auto=false){if(!validReportId(id))return;const card=el('section',null,'agent-report-card'),heading=el('strong','Agent report'),body=el('div'),status=el('small','Report data is retrieved from Pacvue when opened.','agent-note'),load=button('Load report','agent-secondary');card.append(heading,status,load,body);parent.append(card);const g=generation,key=accountKey(),sid=session;
-  const current=()=>g===generation&&key===accountKey()&&session===sid&&eligible()&&card.isConnected;
+ function reportCard(parent,id,auto=false){if(!validReportId(id))return;const card=el('section',null,'agent-report-card'),heading=el('strong','Agent report'),body=el('div'),status=el('small','Report data is retrieved from Pacvue when opened.','agent-note'),load=button('Load report','agent-secondary');card.append(heading,status,load,body);parent.append(card);const key=accountKey(),sid=session;
+  const current=()=>key===accountKey()&&session===sid&&eligible()&&card.isConnected;
   load.onclick=async()=>{if(!current()||load.disabled)return;load.disabled=true;status.textContent='Loading report…';const c=new AbortController();reportRequests.add(c);try{await api.ready();if(!current()||c.signal.aborted)return;const token=api.session.accessToken;const res=await fetch(AGENT_BASE+'api/agent/GetDataById',{method:'POST',credentials:'omit',headers:{...agentHeaders(token,tz(),clientId),'Content-Type':'application/json'},body:JSON.stringify({id,type:'custom_card'}),signal:AbortSignal.any([c.signal,AbortSignal.timeout(30000)])});if(!res.ok)throw Error('Report request failed (HTTP '+res.status+').');const raw=await res.text();if(raw.length>4000000)throw Error('Report exceeds preview size limit.');const data=decodeReport(JSON.parse(raw));if(!current()||c.signal.aborted)return;renderAgentReport(body,data,markdown);status.textContent='';load.hidden=true;debugEvent('REPORT','Report loaded · '+data.report.charts.length+' chart definitions');scroll()}catch(e){if(current()&&!c.signal.aborted){status.textContent='Unable to load report. '+(e?.message||'Please retry.').replace(/(?:wss|https):\/\/\S+/gi,'[redacted URL]');load.textContent='Retry report'}}finally{reportRequests.delete(c);if(current())load.disabled=false}};
   if(auto)load.click();
  }
@@ -112,6 +112,7 @@ export function installAgent({api,getContext,onAccountChanged}){
    if(m.content)turn.text+=m.content;
    if(m.kind==='report'&&!turn.reportIds.includes(m.id)&&turn.reportIds.length<10)turn.reportIds.push(m.id);
    if(m.kind==='report_plan')turn.reportPlan=true;
+   if(m.content){const t=turn;if(!t.frame)t.frame=requestAnimationFrame(()=>{t.frame=0;if(turn===t){markdown(t.answer,t.text);scroll()}})}
   }else if(m.kind==='unsupported'){
    turn.unsupported=true;turn.status.textContent='An interactive or unknown Agent response was omitted. No action was executed by this plugin.';
   }else if(m.kind==='end'){
