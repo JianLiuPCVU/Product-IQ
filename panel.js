@@ -10,7 +10,7 @@ import {walmartPriceState} from './price-display.js';
 import {calendar} from './calendar.js';
 import {createAnalytics} from './analytics.js';
 import {installAgent} from './agent.js';
-import {installAIInsights} from './ai-insights.js';
+import {installAIInsights,stockTrend} from './ai-insights.js';
 const $=id=>document.getElementById(id),api=new Api();
 const analytics=createAnalytics(chrome.runtime,()=>({retailer:authorized?current?.retailer:null,mode}));
 let insightsReported=false;
@@ -27,7 +27,7 @@ function insightSnapshot(){
  const selectedSources=sources().map(name=>{const g=defaultGrain(name),cmp=activeCompare(name),base=sourceKey(name,g),key=sourceKey(name,g,cmp);return {name,base,key}});
  const ready=selectedSources.every(({base,key})=>!!loaded[key]||states[key]==='done'||states[key]==='error'&&(!!loaded[base]||states[base]==='error'));
  const comparison=comparisonRange(range,compareMode),all=ready?rows():[],other=ready&&compareMode!=='None'?rows(false,true):[];
- const metrics=all.flatMap(r=>{const a=resultFor(r),n=numeric(a.value);if(n===null)return [];const b=resultFor(other.find(x=>x.id===r.id)),v=canCompare(r)?numeric(b.value):null;return [{metric:r.label,value:format(n,r.type,current.countryCode),basis:a.basis,observations:r.points.filter(p=>numeric(p.value)!==null).length,comparison:v===null?null:format(v,r.type,current.countryCode)}]});
+ const metrics=all.flatMap(r=>{const a=resultFor(r),n=numeric(a.value);if(n===null)return [];const b=resultFor(other.find(x=>x.id===r.id)),v=canCompare(r)?numeric(b.value):null,trend=stockTrend(r);return [{metric:r.label,value:format(n,r.type,current.countryCode),basis:a.basis,observations:r.points.filter(p=>numeric(p.value)!==null).length,comparison:v===null?null:format(v,r.type,current.countryCode),...(trend?{stockTrend:trend}:{})}]});
  return {product:{...current},range:{...range},mode,compare:compareMode,comparison,ready,metrics,unavailableSources:selectedSources.filter(x=>states[x.key]==='error').map(x=>x.name+(x.base!==x.key?' (comparison request failed)':''))};
 }
 function node(tag,text,className){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(className)e.className=className;return e}

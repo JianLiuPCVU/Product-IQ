@@ -51,3 +51,6 @@ Active Auto generation uses a warm animated top accent, pulsing sparkle, bouncin
 
 ## 4.1.4 compact manual AI Insights shortcuts
 Auto-off mode uses short Performance, Sales drivers and Opportunities chips beside Ask AI; they wrap naturally on narrower panels. Full original questions remain in native tooltips and accessible button labels, and the exact same prompts are sent with the existing product/date context. No request, Auto generation, or Agent behavior changes.
+
+## 4.1.5 actionable AI Insights
+Auto prompt prioritizes a business verdict and concrete next action, with an 18–35-word brief and supporting details. No data recap, no invented benchmark, no confirmed shortage or purchase quantity without supporting supply data. No obvious issue and insufficient evidence are valid conclusions. Adds compact first/last valid timestamped on-hand inventory observations and net percentage change for Amazon, Walmart and Target when available; no extra data calls, full time series or thresholds. Stock change is net change, not evidence of monotonic decline. Follow-up suggestions and streaming layout unchanged. Server adherence and business usefulness require real-world testing.
