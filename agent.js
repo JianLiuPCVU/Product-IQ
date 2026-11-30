@@ -1,4 +1,5 @@
 import {identifyProduct,productKey} from './core.js';
+import {describeIncoming,createDebugBuffer} from './agent-debug.js';
 import {historyOwner,historyKey,activeKey,readHistory,newRecord,restoreRecord} from './agent-history.js';
 import {AGENT_BASE,sessionIdFromText,chatPayload,productPrompt,agentSocketUrl,agentHeaders,parseAgentEvent} from './agent-protocol.js';
 
@@ -36,18 +37,34 @@ export function installAgent({api,getContext,onAccountChanged}){
  insights.append(...Array.from(workspace.children));const view=el('section',null,'agent-view');view.hidden=true;workspace.append(nav,insights,view);
  const bar=el('div',null,'agent-bar'),state=el('span','Ready','agent-state'),newChat=button('New chat','agent-secondary');
  const history=button('History','agent-secondary'),historyList=el('div',null,'agent-history');historyList.hidden=true;history.setAttribute('aria-expanded','false');
- bar.append(state,history,newChat);
+ const debugButton=button('Debug','agent-secondary');debugButton.setAttribute('aria-expanded','false');
+ bar.append(state,debugButton,history,newChat);
  const ctx=el('label',null,'agent-context'),attach=el('input'),ctxText=el('span','Checking current product…');attach.type='checkbox';attach.checked=true;ctx.append(attach,ctxText);
  const warning=el('small','US Preview · Use read-only questions. Business action cards are not supported.','agent-note');
+ const debugPanel=el('section',null,'agent-debug');debugPanel.hidden=true;
+ const captureLabel=el('label',null,'agent-debug-label'),capture=el('input');capture.type='checkbox';captureLabel.append(capture,el('span','Capture incoming messages'));
+ const textLabel=el('label',null,'agent-debug-label'),includeText=el('input');includeText.type='checkbox';includeText.disabled=true;textLabel.append(includeText,el('span','Include answer text fragments'));
+ const debugInfo=el('small','Capture is local and temporary. Logs may contain business data. Do not share without reviewing and redacting.','agent-note');
+ const debugCount=el('small','0 entries','agent-note'),debugText=el('textarea'),debugActions=el('div',null,'agent-debug-actions'),copyDebug=button('Copy log','agent-secondary'),clearDebug=button('Clear','agent-secondary'),debugStatus=el('small','','agent-note');
+ debugText.readOnly=true;debugText.rows=9;debugText.setAttribute('aria-label','Captured Agent messages');debugActions.append(copyDebug,clearDebug);debugPanel.append(captureLabel,textLabel,debugInfo,debugCount,debugText,debugActions,debugStatus);
  const log=el('div',null,'agent-log');log.setAttribute('role','log');log.setAttribute('aria-live','off');
  const form=el('form',null,'agent-form'),input=el('textarea'),send=button('Send'),notice=el('small','','agent-note');
- input.rows=3;input.placeholder='Ask Pacvue Agent…';input.setAttribute('aria-label','Message to Pacvue Agent');send.type='submit';form.append(input,send);view.append(bar,historyList,ctx,warning,log,notice,form);
+ input.rows=3;input.placeholder='Ask Pacvue Agent…';input.setAttribute('aria-label','Message to Pacvue Agent');send.type='submit';const stop=button('■ Stop','agent-stop');stop.hidden=true;form.append(input,send,stop);view.append(bar,historyList,debugPanel,ctx,warning,log,notice,form);
  let selected=false,generation=0,busy=false,session=null,socket=null,socketToken=null,turn=null,timeout=null,contextSerial=0,clientId=crypto.randomUUID(),identity=null,invalidSession=false,abort=null;
  const tz=()=>Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';
  let owner=null,records=[],record=null,loading=false,historyError='';
+ const debugBuffer=createDebugBuffer();let debugFrame=0;
+ function renderDebug(){debugFrame=0;debugCount.textContent=debugBuffer.size+' entries'+(debugBuffer.dropped?' · '+debugBuffer.dropped+' older entries omitted':'');debugText.value=debugBuffer.text();copyDebug.disabled=!debugBuffer.size;clearDebug.disabled=!debugBuffer.size;}
+ function scheduleDebug(){if(!debugPanel.hidden&&!debugFrame)debugFrame=requestAnimationFrame(renderDebug)}
+ function debugEvent(type,payload){if(!capture.checked)return;debugBuffer.add(type,payload);scheduleDebug()}
+ function resetDebug(){capture.checked=false;includeText.checked=false;includeText.disabled=true;debugPanel.hidden=true;debugButton.setAttribute('aria-expanded','false');if(debugFrame)cancelAnimationFrame(debugFrame);debugFrame=0;debugBuffer.clear();debugStatus.textContent='';renderDebug()}
+ debugButton.onclick=()=>{debugPanel.hidden=!debugPanel.hidden;debugButton.setAttribute('aria-expanded',String(!debugPanel.hidden));if(!debugPanel.hidden)renderDebug()};
+ capture.onchange=()=>{includeText.disabled=!capture.checked;if(!capture.checked)includeText.checked=false;debugStatus.textContent=capture.checked?'Capture enabled for this chat.':'Capture paused.'};
+ clearDebug.onclick=()=>{debugBuffer.clear();debugStatus.textContent='';renderDebug()};
+ copyDebug.onclick=async()=>{const g=generation;try{await navigator.clipboard.writeText(debugBuffer.text());if(g===generation)debugStatus.textContent='Copied. Review and redact before sharing.'}catch{if(g===generation){debugText.focus();debugText.select();debugStatus.textContent='Press Ctrl+C to copy the selected log.'}}};
  const accountKey=()=>api.session?(historyOwner(api.session)||JSON.stringify([api.session.platform,api.session.userName??null])):null;
  const eligible=()=>api.session?.platform==='US';
- function controls(){send.disabled=busy||loading||!eligible()||invalidSession;input.disabled=loading||!eligible()||invalidSession;newChat.disabled=busy||loading||!eligible();history.disabled=busy||loading||!eligible()||!owner;state.textContent=!eligible()?'US accounts only':loading?'Loading history…':busy?'Working…':invalidSession?'Start a new chat':socket?.readyState===WebSocket.OPEN?'Connected':session?'Ready · saved session':'Ready';}
+ function controls(){send.disabled=busy||loading||!eligible()||invalidSession;stop.hidden=!(busy&&turn?.sent);stop.disabled=stop.hidden||!eligible();send.hidden=!stop.hidden;debugButton.disabled=!eligible();input.disabled=loading||!eligible()||invalidSession;newChat.disabled=busy||loading||!eligible();history.disabled=busy||loading||!eligible()||!owner;state.textContent=!eligible()?'US accounts only':loading?'Loading history…':busy?'Working…':invalidSession?'Start a new chat':socket?.readyState===WebSocket.OPEN?'Connected':session?'Ready · saved session':'Ready';}
  function scroll(){if(selected)log.scrollTop=log.scrollHeight}
  function showNotice(s){notice.textContent=[historyError,s].filter(Boolean).join(' ')}
  function toggleHistory(open){historyList.hidden=!open;history.setAttribute('aria-expanded',String(open));if(open)renderHistory()}
@@ -59,8 +76,8 @@ export function installAgent({api,getContext,onAccountChanged}){
  async function chooseHistory(r){reset();const g=generation,key=owner;loading=true;controls();restore(r);toggleHistory(false);try{await setActive(key,r.id)}catch{if(g===generation)showNotice('Could not save the active conversation.')}finally{if(g===generation){loading=false;controls();input.focus()}}}
  async function loadHistory(key,g){try{const all=await chrome.storage.local.get(null);if(g!==generation||owner!==key)return;const result=readHistory(all,key);records=result.records;if(result.active){restore(result.active);select(true)}}catch{if(g===generation)historyError='Local history could not be loaded.'}finally{if(g===generation){loading=false;controls();showNotice('')}}}
  function close(){const old=socket;socket=null;socketToken=null;if(old){old.onmessage=null;old.onclose=null;old.onerror=null;try{old.close()}catch{}}}
- async function finish(message,failed=false){clearTimeout(timeout);timeout=null;const g=generation,key=owner,t=turn;turn=null;if(t){if(t.frame)cancelAnimationFrame(t.frame);markdown(t.answer,t.text);t.status.textContent=message||(!t.text?'No text answer returned.':'');if(t.saved&&record){t.saved.answer=t.text;t.saved.status=failed?'error':'completed';t.saved.note=t.status.textContent;record.invalid=invalidSession;record.updatedAt=Date.now();try{await persist(record,key)}catch{if(g===generation)showNotice('Could not save this reply locally. Keep this panel open if you need the result.')}}}if(g!==generation)return;busy=false;controls();scroll()}
- function reset(){generation++;abort?.abort();abort=null;clearTimeout(timeout);timeout=null;close();session=null;record=null;busy=false;loading=false;if(turn?.frame)cancelAnimationFrame(turn.frame);turn=null;invalidSession=false;log.replaceChildren(el('p','Ask a question about your business or the current product.','agent-empty'));input.value='';toggleHistory(false);showNotice('');identity=accountKey();controls()}
+ async function finish(message,failed=false,stopped=false){clearTimeout(timeout);timeout=null;const g=generation,key=owner,t=turn;turn=null;controls();if(t){if(t.frame)cancelAnimationFrame(t.frame);markdown(t.answer,t.text);t.status.textContent=message||(!t.text?'No text answer returned.':'');if(t.saved&&record){t.saved.answer=t.text;t.saved.status=stopped?'stopped':failed?'error':'completed';t.saved.note=t.status.textContent;record.invalid=invalidSession;record.updatedAt=Date.now();try{await persist(record,key)}catch{if(g===generation)showNotice('Could not save this reply locally. Keep this panel open if you need the result.')}}}if(g!==generation)return;busy=false;controls();scroll()}
+ function reset(){resetDebug();generation++;abort?.abort();abort=null;clearTimeout(timeout);timeout=null;close();session=null;record=null;busy=false;loading=false;if(turn?.frame)cancelAnimationFrame(turn.frame);turn=null;invalidSession=false;log.replaceChildren(el('p','Ask a question about your business or the current product.','agent-empty'));input.value='';toggleHistory(false);showNotice('');identity=accountKey();controls()}
  function sync(){const key=accountKey(),nextOwner=historyOwner(api.session);if(!key||identity!==key||owner!==nextOwner){reset();owner=nextOwner;records=[];historyError=key&&!owner?'Local history unavailable: verified account IDs are missing.':'';showNotice('');if(owner){loading=true;loadHistory(owner,generation)}}if(!key)select(false);controls()}
  function select(agent){selected=agent;insights.hidden=agent;view.hidden=!agent;insightTab.setAttribute('aria-pressed',String(!agent));agentTab.setAttribute('aria-pressed',String(agent));if(agent){refreshContext();scroll()}}
  async function readContext(){
@@ -71,6 +88,7 @@ export function installAgent({api,getContext,onAccountChanged}){
  function arm(g){clearTimeout(timeout);timeout=setTimeout(()=>{if(g!==generation||!busy)return;close();finish('No response for 5 minutes. The server may still be working; no automatic resend.',true)},300000)}
  function receive(event,g,ws){
   if(g!==generation||socket!==ws||!busy||!turn)return;
+  if(capture.checked){const result=describeIncoming(event.data,{includeText:includeText.checked,secrets:[api.session?.accessToken,api.session?.refreshToken,socketToken]});debugEvent('IN '+result.type,result.payload)}
   let m;try{m=parseAgentEvent(event.data,session)}catch{invalidSession=true;close();finish('Invalid response or session mismatch. Start a new chat.',true);return}
   arm(g);
   if(m.kind==='step'){
@@ -100,9 +118,10 @@ export function installAgent({api,getContext,onAccountChanged}){
    ws.onclose=()=>{clearTimeout(timer);reject(Error('Agent connection closed before ready.'))};
   });
   if(g!==generation||socket!==ws){try{ws.close()}catch{}throw Error('Chat changed.')}
+  debugEvent('CONNECTION','WebSocket opened');
   ws.onmessage=e=>receive(e,g,ws);
-  ws.onerror=()=>{if(socket===ws&&g===generation){close();if(busy)finish('Agent connection error. Your message may have been processed; no automatic resend.',true);else controls()}};
-  ws.onclose=()=>{if(socket===ws&&g===generation){socket=null;socketToken=null;if(busy)finish('Agent disconnected. Your message may have been processed; no automatic resend.',true);else controls()}};
+  ws.onerror=()=>{if(socket===ws&&g===generation){debugEvent('CONNECTION','WebSocket error');close();if(busy)finish('Agent connection error. Your message may have been processed; no automatic resend.',true);else controls()}};
+  ws.onclose=e=>{if(socket===ws&&g===generation){debugEvent('CONNECTION','WebSocket closed · code '+e.code);socket=null;socketToken=null;if(busy)finish('Agent disconnected. Your message may have been processed; no automatic resend.',true);else controls()}};
   return ws
  }
  form.onsubmit=async e=>{
@@ -112,7 +131,7 @@ export function installAgent({api,getContext,onAccountChanged}){
   if(log.querySelector('.agent-empty'))log.replaceChildren();
   const user=el('div',null,'agent-user');user.append(el('div',question));const contextLine=el('small');user.append(contextLine);
   const assistant=el('article',null,'agent-assistant'),steps=el('div',null,'agent-steps'),answer=el('div',null,'agent-answer'),status=el('small','Preparing connection…','agent-note');
-  assistant.append(el('strong','Pacvue Agent','agent-name'),steps,answer,status);log.append(user,assistant);turn={text:'',steps,answer,status,step:null,frame:0,unsupported:false};input.value='';scroll();
+  assistant.append(el('strong','Pacvue Agent','agent-name'),steps,answer,status);log.append(user,assistant);turn={text:'',steps,answer,status,step:null,frame:0,unsupported:false,sent:false};input.value='';scroll();
   try{
    const c=include?await readContext():{product:null,range:null};if(g!==generation)return;
    contextLine.textContent=c.product?'Context: '+c.product.retailer+' '+c.product.countryCode+' · '+c.product.id+(c.range?' · '+c.range.start+' to '+c.range.end:''):'';
@@ -127,9 +146,10 @@ export function installAgent({api,getContext,onAccountChanged}){
    const ws=await connect(token,zone,g);if(g!==generation)return;
    if(!eligible()||identity!==accountKey())throw Error('Account changed. Start a new chat.');
    if(owner){if(!record)record=newRecord(session,question);const entry={question,context:contextLine.textContent,answer:'',status:'pending',note:''};record.turns.push(entry);record.updatedAt=Date.now();turn.saved=entry;try{await persist(record,owner);await setActive(owner,session)}catch{throw Error('Local history could not be saved. Message was not sent. Storage may be full.')}if(g!==generation)return;if(!eligible()||identity!==accountKey())throw Error('Account changed. Start a new chat.');}
-   status.textContent='';ws.send(chatPayload(session,productPrompt(question,c.product,c.range)));arm(g);
+   status.textContent='';ws.send(chatPayload(session,productPrompt(question,c.product,c.range)));turn.sent=true;debugEvent('OUT Chat','Message sent; prompt and authentication not recorded.');arm(g);controls();
   }catch(err){if(g!==generation)return;close();finish(err?.name==='TimeoutError'?'Agent request timed out.':(err?.message||'Agent request failed.').replace(/(?:wss|https):\/\/\S+/gi,'[redacted URL]'),true)}
  };
+ stop.onclick=()=>{if(!busy||!turn?.sent||stop.disabled)return;generation++;abort?.abort();abort=null;debugEvent('STOP','User stopped receiving; closing WebSocket. Server cancellation not confirmed.');close();if(turn.step&&!turn.step.done){turn.step.title.textContent='■ '+turn.step.label+' (stopped)';turn.step.done=true}finish('Stopped receiving. Partial reply kept. The server may still be processing this request.',false,true);input.focus()};
  history.onclick=()=>toggleHistory(historyList.hidden);
  newChat.onclick=async()=>{if(busy||loading)return;reset();const g=generation,key=owner;loading=true;controls();try{await setActive(key,null)}catch{if(g===generation)showNotice('Could not save the new chat selection.')}finally{if(g===generation){loading=false;controls();refreshContext();input.focus()}}};
  input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!send.disabled)form.requestSubmit()}});
