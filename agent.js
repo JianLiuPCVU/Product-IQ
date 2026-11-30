@@ -42,9 +42,9 @@ export function installAgent({api,getContext}){
  input.rows=3;input.placeholder='Ask Pacvue Agent…';input.setAttribute('aria-label','Message to Pacvue Agent');send.type='submit';form.append(input,send);view.append(bar,ctx,warning,log,notice,form);
  let selected=false,generation=0,busy=false,session=null,socket=null,socketToken=null,turn=null,timeout=null,contextSerial=0,clientId=crypto.randomUUID(),identity=null,invalidSession=false,abort=null;
  const tz=()=>Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';
- const accountKey=()=>api.session?JSON.stringify([api.session.platform,api.session.analyticsUser?.userId??null,api.session.analyticsUser?.clientId??null,api.session.userName??null]):null;
+ const accountKey=()=>api.session?JSON.stringify([api.session.platform,api.session.userName??null]):null;
  const eligible=()=>api.session?.platform==='US';
- function controls(){send.disabled=busy||!eligible()||invalidSession;input.disabled=!eligible()||invalidSession;newChat.disabled=!eligible();state.textContent=!eligible()?'US accounts only':busy?'Working…':invalidSession?'Start a new chat':socket?.readyState===WebSocket.OPEN?'Connected':'Ready';}
+ function controls(){send.disabled=busy||!eligible()||invalidSession;input.disabled=!eligible()||invalidSession;newChat.disabled=busy||!eligible();state.textContent=!eligible()?'US accounts only':busy?'Working…':invalidSession?'Start a new chat':socket?.readyState===WebSocket.OPEN?'Connected':'Ready';}
  function scroll(){if(selected)log.scrollTop=log.scrollHeight}
  function showNotice(s){notice.textContent=s}
  function close(){const old=socket;socket=null;socketToken=null;if(old){old.onmessage=null;old.onclose=null;old.onerror=null;try{old.close()}catch{}}}
