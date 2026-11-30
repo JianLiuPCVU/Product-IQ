@@ -37,13 +37,13 @@ export function formatReportValue(chart,field,row){
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
 const palette=['#3974df','#d97706','#14916c','#a855b7','#d14f75','#5586a5','#8b8b39','#666d7b'];
 const svg=(tag,attrs={})=>{const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v]of Object.entries(attrs))e.setAttribute(k,String(v));return e};
-const svgText=(x,y,text,attrs={})=>{const e=svg('text',{x,y,'font-size':10,fill:'#536273',...attrs});e.textContent=text;return e};
+const svgText=(x,y,text,attrs={})=>{const e=svg('text',{x,y,'font-size':12,fill:'#536273',...attrs});e.textContent=text;return e};
 const fieldLabel=(chart,field)=>{const f=Array.isArray(chart?.format?.series)?chart.format.series.find(x=>x?.field===field):null;return typeof f?.label==='string'?f.label:field};
 function dataTable(chart,rows,fields){
  const wrap=el('div',null,'agent-table-wrap'),table=el('table'),head=el('thead'),body=el('tbody'),hr=el('tr');
  if(!Array.isArray(fields)||!fields.length||fields.length>40||fields.some(f=>typeof f!=='string'))throw Error('Unsupported table fields.');
  for(const f of fields)hr.append(el('th',fieldLabel(chart,f)));head.append(hr);
- for(const row of rows.slice(0,200)){const tr=el('tr');for(const f of fields)tr.append(el('td',formatReportValue(chart,f,row)));body.append(tr)}
+ for(const row of rows.slice(0,200)){const tr=el('tr');for(const f of fields){const td=el('td',formatReportValue(chart,f,row));if(num(value(row,f))!==null)td.dataset.numeric='true';tr.append(td)}body.append(tr)}
  table.append(head,body);wrap.append(table);
  if(rows.length>200)wrap.append(el('small','Showing first 200 of '+rows.length+' rows.','agent-note'));
  return wrap;

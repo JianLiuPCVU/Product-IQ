@@ -9,8 +9,8 @@ const button=(label,cls)=>{const b=el('button',label,cls);b.type='button';return
 // Deliberately render an allowlisted Markdown subset using DOM text nodes only.
 // No HTML, external resources, executable links, or business action cards.
 function inline(parent,text){
- const re=/(\*\*[^*\n]+\*\*|`[^`\n]+`)/g;let at=0;
- for(const m of text.matchAll(re)){parent.append(document.createTextNode(text.slice(at,m.index)));parent.append(el(m[0].startsWith('**')?'strong':'code',m[0].slice(m[0].startsWith('**')?2:1,m[0].startsWith('**')?-2:-1)));at=m.index+m[0].length}
+ const re=/(\*\*[^*\n]+\*\*|\*[^*\n]+\*|`[^`\n]+`)/g;let at=0;
+ for(const m of text.matchAll(re)){parent.append(document.createTextNode(text.slice(at,m.index)));const n=m[0].startsWith('**')?2:1;parent.append(el(n===2?'strong':m[0].startsWith('*')?'em':'code',m[0].slice(n,-n)));at=m.index+m[0].length}
  parent.append(document.createTextNode(text.slice(at)));
 }
 function markdown(target,raw){
@@ -48,9 +48,9 @@ export function installAgent({api,getContext,onAccountChanged}){
  const debugInfo=el('small','Capture is local and temporary. Logs may contain business data. Do not share without reviewing and redacting.','agent-note');
  const debugCount=el('small','0 entries','agent-note'),debugText=el('textarea'),debugActions=el('div',null,'agent-debug-actions'),copyDebug=button('Copy log','agent-secondary'),clearDebug=button('Clear','agent-secondary'),debugStatus=el('small','','agent-note');
  debugText.readOnly=true;debugText.rows=9;debugText.setAttribute('aria-label','Captured Agent messages');debugActions.append(copyDebug,clearDebug);debugPanel.append(captureLabel,textLabel,debugInfo,debugCount,debugText,debugActions,debugStatus);
- const log=el('div',null,'agent-log');log.setAttribute('role','log');log.setAttribute('aria-live','off');
+ const scroller=el('div',null,'agent-scroll');const log=el('div',null,'agent-log');log.setAttribute('role','log');log.setAttribute('aria-live','off');
  const form=el('form',null,'agent-form'),input=el('textarea'),send=button('Send'),notice=el('small','','agent-note');
- input.rows=3;input.placeholder='Ask Pacvue Agent…';input.setAttribute('aria-label','Message to Pacvue Agent');send.type='submit';const stop=button('■ Stop','agent-stop');stop.hidden=true;form.append(input,send,stop);view.append(bar,historyList,debugPanel,ctx,warning,log,notice,form);
+ input.rows=3;input.placeholder='Ask Pacvue Agent…';input.setAttribute('aria-label','Message to Pacvue Agent');send.type='submit';const stop=button('■ Stop','agent-stop');stop.hidden=true;form.append(input,send,stop);scroller.append(historyList,debugPanel,log);view.append(bar,ctx,warning,scroller,notice,form);
  let selected=false,generation=0,busy=false,session=null,socket=null,socketToken=null,turn=null,timeout=null,contextSerial=0,clientId=crypto.randomUUID(),identity=null,invalidSession=false,abort=null;
  const tz=()=>Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';
  let owner=null,records=[],record=null,loading=false,historyError='';
@@ -66,28 +66,31 @@ export function installAgent({api,getContext,onAccountChanged}){
  function scheduleDebug(){if(!debugPanel.hidden&&!debugFrame)debugFrame=requestAnimationFrame(renderDebug)}
  function debugEvent(type,payload){if(!capture.checked)return;debugBuffer.add(type,payload);scheduleDebug()}
  function resetDebug(){capture.checked=false;includeText.checked=false;includeText.disabled=true;debugPanel.hidden=true;debugButton.setAttribute('aria-expanded','false');if(debugFrame)cancelAnimationFrame(debugFrame);debugFrame=0;debugBuffer.clear();debugStatus.textContent='';renderDebug()}
- debugButton.onclick=()=>{debugPanel.hidden=!debugPanel.hidden;debugButton.setAttribute('aria-expanded',String(!debugPanel.hidden));if(!debugPanel.hidden)renderDebug()};
+ debugButton.onclick=()=>{debugPanel.hidden=!debugPanel.hidden;debugButton.setAttribute('aria-expanded',String(!debugPanel.hidden));if(!debugPanel.hidden){renderDebug();showTools()}};
  capture.onchange=()=>{includeText.disabled=!capture.checked;if(!capture.checked)includeText.checked=false;debugStatus.textContent=capture.checked?'Capture enabled for this chat.':'Capture paused.'};
  clearDebug.onclick=()=>{debugBuffer.clear();debugStatus.textContent='';renderDebug()};
  copyDebug.onclick=async()=>{const g=generation;try{await navigator.clipboard.writeText(debugBuffer.text());if(g===generation)debugStatus.textContent='Copied. Review and redact before sharing.'}catch{if(g===generation){debugText.focus();debugText.select();debugStatus.textContent='Press Ctrl+C to copy the selected log.'}}};
  const accountKey=()=>api.session?(historyOwner(api.session)||JSON.stringify([api.session.platform,api.session.userName??null])):null;
  const eligible=()=>api.session?.platform==='US';
  function controls(){send.disabled=busy||loading||!eligible()||invalidSession;stop.hidden=!(busy&&turn?.sent);stop.disabled=stop.hidden||!eligible();send.hidden=!stop.hidden;debugButton.disabled=!eligible();input.disabled=loading||!eligible()||invalidSession;newChat.disabled=busy||loading||!eligible();history.disabled=busy||loading||!eligible()||!owner;state.textContent=!eligible()?'US accounts only':loading?'Loading history…':busy?'Working…':invalidSession?'Start a new chat':socket?.readyState===WebSocket.OPEN?'Connected':session?'Ready · saved session':'Ready';}
- function scroll(){if(selected)log.scrollTop=log.scrollHeight}
+ let follow=true;
+ scroller.addEventListener('scroll',()=>{if(selected)follow=scroller.scrollHeight-scroller.clientHeight-scroller.scrollTop<48});
+ function scroll(force=false){if(force)follow=true;if(selected&&follow)scroller.scrollTop=scroller.scrollHeight}
+ function showTools(){follow=false;scroller.scrollTop=0}
  function showNotice(s){notice.textContent=[historyError,s].filter(Boolean).join(' ')}
- function toggleHistory(open){historyList.hidden=!open;history.setAttribute('aria-expanded',String(open));if(open)renderHistory()}
+ function toggleHistory(open){historyList.hidden=!open;history.setAttribute('aria-expanded',String(open));if(open){renderHistory();showTools()}}
  function renderHistory(){historyList.replaceChildren(el('strong','Local chat history'));if(!records.length)historyList.append(el('small','No saved conversations on this browser.'));for(const r of records){const item=button(r.title||'Untitled chat','agent-history-item');item.setAttribute('aria-pressed',String(session===r.id));item.append(el('small',new Date(r.updatedAt).toLocaleString()));item.onclick=()=>{if(!busy&&!loading)chooseHistory(r)};historyList.append(item)}}
  async function persist(r,key){if(!key||!r)return;const snapshot=structuredClone(r);await chrome.storage.local.set({[historyKey(key,r.id)]:snapshot});if(owner===key){records=[snapshot,...records.filter(x=>x.id!==snapshot.id)].sort((a,b)=>b.updatedAt-a.updatedAt);if(!historyList.hidden)renderHistory()}}
  async function setActive(key,id){if(key)await chrome.storage.local.set({[activeKey(key)]:id})}
  function appendSaved(t){const user=el('div',null,'agent-user');user.append(el('div',t.question),el('small',t.context));const assistant=el('article',null,'agent-assistant'),answer=el('div',null,'agent-answer');assistant.append(el('strong','Pacvue Agent','agent-name'),answer,el('small',t.note||(!t.answer&&t.status==='completed'?'No text answer returned.':''),'agent-note'));markdown(answer,t.answer);log.append(user,assistant);if(Array.isArray(t.reportIds)){const reports=el('div',null,'agent-reports');assistant.append(reports);for(const id of [...new Set(t.reportIds)].slice(0,10))reportCard(reports,id)}}
- function restore(r){record=restoreRecord(r);session=record.id;invalidSession=!!record.invalid;log.replaceChildren();record.turns.forEach(appendSaved);scroll();controls()}
+ function restore(r){record=restoreRecord(r);session=record.id;invalidSession=!!record.invalid;log.replaceChildren();record.turns.forEach(appendSaved);scroll(true);controls()}
  async function chooseHistory(r){reset();const g=generation,key=owner;loading=true;controls();restore(r);toggleHistory(false);try{await setActive(key,r.id)}catch{if(g===generation)showNotice('Could not save the active conversation.')}finally{if(g===generation){loading=false;controls();input.focus()}}}
  async function loadHistory(key,g){try{const all=await chrome.storage.local.get(null);if(g!==generation||owner!==key)return;const result=readHistory(all,key);records=result.records;if(result.active){restore(result.active);select(true)}}catch{if(g===generation)historyError='Local history could not be loaded.'}finally{if(g===generation){loading=false;controls();showNotice('')}}}
  function close(){const old=socket;socket=null;socketToken=null;if(old){old.onmessage=null;old.onclose=null;old.onerror=null;try{old.close()}catch{}}}
- async function finish(message,failed=false,stopped=false,awaitInput=false){clearTimeout(timeout);timeout=null;const g=generation,key=owner,t=turn;turn=null;controls();if(t){if(t.frame)cancelAnimationFrame(t.frame);markdown(t.answer,t.text);t.status.textContent=message||(!t.text&&!t.reportIds.length?'No text answer returned.':'');if(t.saved&&record){t.saved.answer=t.text;t.saved.status=stopped?'stopped':awaitInput?'await_input':failed?'error':'completed';t.saved.reportIds=[...t.reportIds];t.saved.note=t.status.textContent;record.invalid=invalidSession;record.updatedAt=Date.now();try{await persist(record,key)}catch{if(g===generation)showNotice('Could not save this reply locally. Keep this panel open if you need the result.')}}}if(g!==generation)return;busy=false;controls();if(t&&!stopped&&!failed&&!awaitInput){for(const id of t.reportIds)reportCard(t.reports,id,true)}else if(t){for(const id of t.reportIds)reportCard(t.reports,id)}scroll()}
- function reset(){cancelReports();resetDebug();generation++;abort?.abort();abort=null;clearTimeout(timeout);timeout=null;close();session=null;record=null;busy=false;loading=false;if(turn?.frame)cancelAnimationFrame(turn.frame);turn=null;invalidSession=false;log.replaceChildren(el('p','Ask a question about your business or the current product.','agent-empty'));input.value='';toggleHistory(false);showNotice('');identity=accountKey();controls()}
+ async function finish(message,failed=false,stopped=false,awaitInput=false){clearTimeout(timeout);timeout=null;const g=generation,key=owner,t=turn;turn=null;controls();if(t){if(t.frame)cancelAnimationFrame(t.frame);t.stepSummary.textContent=(stopped?'Analysis stopped':failed?'Analysis details':'Analysis steps')+' · '+t.steps.childElementCount;t.stepPanel.open=false;markdown(t.answer,t.text);t.status.textContent=message||(!t.text&&!t.reportIds.length?'No text answer returned.':'');if(t.saved&&record){t.saved.answer=t.text;t.saved.status=stopped?'stopped':awaitInput?'await_input':failed?'error':'completed';t.saved.reportIds=[...t.reportIds];t.saved.note=t.status.textContent;record.invalid=invalidSession;record.updatedAt=Date.now();try{await persist(record,key)}catch{if(g===generation)showNotice('Could not save this reply locally. Keep this panel open if you need the result.')}}}if(g!==generation)return;busy=false;controls();if(t&&!stopped&&!failed&&!awaitInput){for(const id of t.reportIds)reportCard(t.reports,id,true)}else if(t){for(const id of t.reportIds)reportCard(t.reports,id)}scroll()}
+ function reset(){follow=true;cancelReports();resetDebug();generation++;abort?.abort();abort=null;clearTimeout(timeout);timeout=null;close();session=null;record=null;busy=false;loading=false;if(turn?.frame)cancelAnimationFrame(turn.frame);turn=null;invalidSession=false;log.replaceChildren(el('p','Ask a question about your business or the current product.','agent-empty'));input.value='';toggleHistory(false);showNotice('');identity=accountKey();controls()}
  function sync(){const key=accountKey(),nextOwner=historyOwner(api.session);if(!key||identity!==key||owner!==nextOwner){reset();owner=nextOwner;records=[];historyError=key&&!owner?'Local history unavailable: verified account IDs are missing.':'';showNotice('');if(owner){loading=true;loadHistory(owner,generation)}}if(!key)select(false);controls()}
- function select(agent){selected=agent;insights.hidden=agent;view.hidden=!agent;insightTab.setAttribute('aria-pressed',String(!agent));agentTab.setAttribute('aria-pressed',String(agent));if(agent){refreshContext();scroll()}}
+ function select(agent){selected=agent;document.body.classList.toggle('agent-mode',agent);insights.hidden=agent;view.hidden=!agent;insightTab.setAttribute('aria-pressed',String(!agent));agentTab.setAttribute('aria-pressed',String(agent));if(agent){refreshContext();scroll()}}
  async function readContext(){
   const [tab]=await chrome.tabs.query({active:true,currentWindow:true});const product=identifyProduct(tab?.url||'');const known=getContext();
   return {product,range:product&&productKey(product)===productKey(known.product)&&known.authorized?{...known.range}:null}
@@ -100,6 +103,7 @@ export function installAgent({api,getContext,onAccountChanged}){
   let m;try{m=parseAgentEvent(event.data,session)}catch{invalidSession=true;close();finish('Invalid response or session mismatch. Start a new chat.',true);return}
   arm(g);
   if(m.kind==='step'){
+   turn.stepPanel.hidden=false;
    const data=m.content,label=typeof data.step==='string'?data.step:'Working',content=typeof data.content==='string'?data.content:'';
    let row=turn.step;
    if(!row||row.label!==label||row.done){const box=el('div',null,'agent-step');const title=el('strong'),detail=el('small');box.append(title,detail);turn.steps.append(box);row=turn.step={label,box,title,detail,done:false}}
@@ -143,8 +147,8 @@ export function installAgent({api,getContext,onAccountChanged}){
   abort=new AbortController();const signal=abort.signal;
   if(log.querySelector('.agent-empty'))log.replaceChildren();
   const user=el('div',null,'agent-user');user.append(el('div',question));const contextLine=el('small');user.append(contextLine);
-  const assistant=el('article',null,'agent-assistant'),steps=el('div',null,'agent-steps'),answer=el('div',null,'agent-answer'),status=el('small','Preparing connection…','agent-note');
-  const reports=el('div',null,'agent-reports');assistant.append(el('strong','Pacvue Agent','agent-name'),steps,answer,status,reports);log.append(user,assistant);turn={text:'',steps,answer,status,reports,reportIds:[],reportPlan:false,step:null,frame:0,unsupported:false,sent:false};input.value='';scroll();
+  const assistant=el('article',null,'agent-assistant'),stepPanel=el('details',null,'agent-step-panel'),stepSummary=el('summary','Analyzing…'),steps=el('div',null,'agent-steps'),answer=el('div',null,'agent-answer'),status=el('small','Preparing connection…','agent-note');stepPanel.hidden=true;stepPanel.open=true;stepPanel.append(stepSummary,steps);
+  const reports=el('div',null,'agent-reports');assistant.append(el('strong','Pacvue Agent','agent-name'),stepPanel,answer,status,reports);log.append(user,assistant);turn={text:'',steps,stepPanel,stepSummary,answer,status,reports,reportIds:[],reportPlan:false,step:null,frame:0,unsupported:false,sent:false};input.value='';scroll(true);
   try{
    const c=include?await readContext():{product:null,range:null};if(g!==generation)return;
    contextLine.textContent=c.product?'Context: '+c.product.retailer+' '+c.product.countryCode+' · '+c.product.id+(c.range?' · '+c.range.start+' to '+c.range.end:''):'';

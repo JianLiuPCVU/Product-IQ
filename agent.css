@@ -29,3 +29,60 @@
 .agent-form button[hidden],.agent-debug[hidden]{display:none!important}.agent-form .agent-stop{background:#fff1e7;border:1px solid #f0b489;color:#9a4614;min-width:84px}.agent-bar{flex-wrap:wrap}.agent-debug{border:1px solid #e5e9ed;border-radius:7px;background:#f8fafb;padding:8px;display:flex;flex-direction:column;gap:6px}.agent-debug-label{display:flex;align-items:center;gap:6px;margin:0;font-size:11px}.agent-debug-label input{width:auto;margin:0;accent-color:#e87824}.agent-debug textarea{width:100%;resize:vertical;min-height:90px;border:1px solid #d5dce5;border-radius:5px;padding:6px;background:white;font:10px/1.4 monospace;white-space:pre;overflow:auto}.agent-debug-actions{display:flex;justify-content:flex-end;gap:5px}
 
 .agent-reports:empty{display:none}.agent-reports,.agent-report-body{display:flex;flex-direction:column;gap:10px;min-width:0}.agent-report-card,.agent-report-chart{border:1px solid #e2e6eb;border-radius:8px;padding:9px;display:flex;flex-direction:column;gap:7px;min-width:0}.agent-report-card>strong{color:#a24b13}.agent-report-card button[hidden]{display:none!important}.agent-report-card button{align-self:flex-start}.agent-report-chart>strong{font-size:12px;overflow-wrap:anywhere}.agent-report-plot svg{display:block;width:100%;height:auto}.agent-report-legend,.agent-report-pie-legend{display:flex;flex-wrap:wrap;gap:6px 10px;font-size:11px}.agent-report-legend span,.agent-report-pie-legend span{display:flex;align-items:center;gap:5px}.agent-report-legend i,.agent-report-pie-legend i{width:8px;height:8px;border-radius:2px;flex-shrink:0}.agent-report-pie{display:flex;flex-direction:column;align-items:center;gap:6px}.agent-report-pie svg{width:min(100%,200px);height:auto}.agent-report-pie-legend{flex-direction:column;align-self:flex-start}.agent-report-chart details summary{cursor:pointer;font-size:11px;color:#536273}.agent-report-chart .agent-answer{font-size:11px}.agent-report-chart .agent-table-wrap{max-width:100%}.agent-report-card .agent-answer table{width:max-content;min-width:100%}
+
+/* 4.0.5: viewport layout applies only while the Agent module is selected.
+   Main chat is the sole vertical page scroller; Insights retains its layout. */
+body.agent-mode{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+body.agent-mode>header,body.agent-mode>footer{flex:0 0 auto}
+body.agent-mode>main{flex:1 1 0;min-height:0;min-width:0;display:flex;flex-direction:column;overflow:hidden}
+body.agent-mode #workspace{flex:1 1 0;min-height:0;min-width:0;display:flex;flex-direction:column;overflow:hidden}
+body.agent-mode .agent-nav{flex:none}
+.agent-view{flex:1 1 0;min-height:0;overflow:hidden;font-size:14px;line-height:1.6;gap:8px;padding-bottom:6px}
+.agent-view>*:not(.agent-scroll){flex:none;min-width:0}
+.agent-scroll{flex:1 1 0;min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;padding:0 3px 0 1px}
+.agent-log{overflow:visible;min-height:0;max-height:none;font-size:14px;line-height:1.65;gap:20px;padding:10px 2px 12px}
+.agent-log>*{flex-shrink:0}
+.agent-view button,.agent-nav button{font-size:14px}
+.agent-view small,.agent-state,.agent-note,.agent-context,.agent-user small,.agent-history-item small{font-size:12px;line-height:1.5}
+.agent-user{padding:11px 13px;line-height:1.6}
+.agent-name{font-size:14px;font-weight:650}
+.agent-assistant{gap:10px}
+.agent-answer{font-size:14px;line-height:1.65}
+.agent-answer p{margin:0 0 10px}
+.agent-answer h3,.agent-answer h4,.agent-answer h5,.agent-answer h6{font-size:15px;line-height:1.45;margin:12px 0 8px}
+.agent-answer ul,.agent-answer ol{margin:8px 0;padding-left:22px}
+.agent-answer li{margin:5px 0}
+.agent-step-panel{background:#f5f7f9;border-radius:7px;padding:8px 10px;font-size:12px;color:#526173}
+.agent-step-panel summary{cursor:pointer;font-weight:550}
+.agent-steps{max-height:none;overflow:visible;padding:5px 0 0}
+.agent-step strong,.agent-step small{font-size:12px;line-height:1.5}
+.agent-step{padding:4px 0}
+.agent-history,.agent-debug{max-height:none;overflow:visible;margin:0 0 10px}
+.agent-history-item,.agent-history>strong,.agent-debug-label{font-size:13px}
+.agent-debug textarea{font-size:11px;max-height:220px}
+.agent-form{gap:7px}
+.agent-form textarea{font-size:14px;line-height:1.55;resize:none;height:76px;min-height:0}
+.agent-form button{min-width:80px}
+.agent-report-chart>strong{font-size:14px}
+.agent-report-chart .agent-answer{font-size:13px}
+.agent-report-legend,.agent-report-pie-legend,.agent-report-chart details summary{font-size:12px}
+.agent-report-plot{max-width:540px;width:100%;align-self:center}
+.agent-report-plot svg{max-height:280px}
+.agent-report-pie svg{width:min(100%,180px)}
+.agent-report-card,.agent-report-chart{padding:10px;gap:8px}
+.agent-table-wrap{min-width:0;max-width:100%;overflow-x:auto;overflow-y:hidden}
+.agent-view .agent-table-wrap table{border-collapse:collapse;width:max-content;min-width:100%;font-size:13px;line-height:1.45;table-layout:auto}
+.agent-view .agent-table-wrap th,.agent-view .agent-table-wrap td{border:1px solid #e2e6eb;padding:7px 9px;text-align:left;white-space:nowrap;word-break:normal;overflow-wrap:normal;min-width:78px;font-variant-numeric:tabular-nums}
+.agent-view .agent-table-wrap th{background:#f5f7f9;font-weight:600}
+.agent-view .agent-table-wrap td:first-child{white-space:normal;min-width:110px;max-width:240px;overflow-wrap:break-word}
+.agent-view .agent-table-wrap td[data-numeric="true"]{white-space:nowrap;overflow-wrap:normal;text-align:right}
+@media(max-height:480px){
+ body.agent-mode>header{padding-block:5px}
+ body.agent-mode>footer{padding:3px}
+ .agent-view{gap:4px;padding:2px 0}
+ .agent-nav button{padding-block:4px}
+ .agent-context{padding:4px}
+ .agent-form textarea{height:44px}
+ .agent-bar button,.agent-form button{padding-block:4px}
+ .agent-view>.agent-note{font-size:11px}
+}
