@@ -1,10 +1,14 @@
-# Pacvue Product IQ 4.1.7
+# Pacvue Product IQ 4.1.8
 
 Chrome 原生侧边栏插件，完整源码，无需构建。支持 Amazon、Walmart、Target 商品详情页；读取当前标签页 URL，不向购物页面注入代码。
 
 ## 安装或升级
 
 解压后，用包含 manifest.json 的插件文件夹内文件替换旧目录内容，在 chrome://extensions 点击重新加载，关闭并重新打开侧边栏。保持加载目录不变以保留扩展 ID 和已有登录状态。首次安装开启开发者模式，加载包含 manifest.json 的文件夹。
+
+## 4.1.8 Agent compatibility hotfix
+
+- Ignore the observed empty `enterprise.step.brand_context` progress envelope in both chat and automatic insights; continue waiting for the actual answer and completed turn. Other custom/action/report handling remains unchanged. No payload rendering or action execution. Log categorical unsupported-response or clarification reasons for Auto failures. No prompt, connection, permission, or storage changes. Live retest required.
 
 ## 4.1.7 Agent release candidate
 

@@ -34,6 +34,12 @@ export function parseAgentEvent(raw, session) {
   const id=m.sessionId??m.SessionId;
   if (id!=null && (typeof id!=='string'||id!==session)) throw Error('Agent session mismatch. Start a new chat.');
   if (m.type==='end') return {kind:'end',completed:m.turn_status==='completed',status:m.turn_status};
+  // Empty brand-context progress envelope observed in the service.
+  // Ignore this exact metadata event, not arbitrary custom/action messages.
+  if (m.type==='text' && m.content==='' && m.custom && typeof m.custom==='object' && !Array.isArray(m.custom)
+      && m.custom.name==='enterprise.step.brand_context'
+      && !m.generated_sql && !m.ask_user_question && !m.followup_suggestions && !m.report_data_id && !m.report_plan)
+    return {kind:'ignore'};
   if (m.custom||m.type==='CUSTOM'||m.generated_sql||m.type==='action') return {kind:'unsupported',type:m.type};
   if(m.type==='text'&&(m.ask_user_question||m.followup_suggestions)){
     const questions=m.ask_user_question?normalizeQuestions(m.ask_user_question):null,suggestions=m.followup_suggestions?normalizeSuggestions(m.followup_suggestions):null;

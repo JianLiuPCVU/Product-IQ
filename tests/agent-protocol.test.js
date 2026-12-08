@@ -26,3 +26,23 @@ test('incoming events and session isolation',()=>{
 });
 
 test('reports and plans have distinct events; await_input is not completed',()=>{const id='24104841239461888',reportId='a'.repeat(32),parse=x=>parseAgentEvent(JSON.stringify({sessionId:id,...x}),id);assert.deepEqual(parse({type:'text',content:'',report_data_id:reportId}),{kind:'report',id:reportId,content:''});assert.deepEqual(parse({type:'text',content:'plan',report_plan:true}),{kind:'report_plan',content:'plan'});assert.equal(parse({type:'end',turn_status:'await_input'}).status,'await_input');});
+
+test('observed brand context progress envelope is ignored without consuming its payload',()=>{
+ const id='24289411059220480',parse=x=>parseAgentEvent(JSON.stringify({sessionId:id,...x}),id);
+ const metadata={type:'text',content:'',custom:{name:'enterprise.step.brand_context',value:{example:'not rendered'}}};
+ assert.deepEqual(parse(metadata),{kind:'ignore'});
+ assert.deepEqual(parse({type:'text',content:'BRIEF: Check inventory.'}),{kind:'text',content:'BRIEF: Check inventory.'});
+ assert.equal(parse({type:'end',turn_status:'completed'}).completed,true);
+ assert.throws(()=>parse({...metadata,sessionId:'other'}));
+ for(const frame of [
+  {...metadata,custom:{name:'enterprise.step.unknown',value:{}}},
+  {...metadata,content:'Unexpected content'},
+  {...metadata,type:'action'},
+  {...metadata,type:'CUSTOM'},
+  {...metadata,generated_sql:'select 1'},
+  {...metadata,report_data_id:'a'.repeat(32)},
+  {...metadata,report_plan:true},
+  {...metadata,ask_user_question:{}},
+  {...metadata,followup_suggestions:[]}
+ ])assert.equal(parse(frame).kind,'unsupported');
+});
