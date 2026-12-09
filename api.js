@@ -19,7 +19,7 @@ export class Api {
  constructor(){this.session=null;this.refreshing=null;this.epoch=0;this.inventoryScope=null}
  async init(){this.session=(await chrome.storage.local.get('session')).session||null}
  async clear(){this.epoch++;this.inventoryScope=null;this.session=null;await chrome.storage.local.remove('session')}
- async raw(platform,path,{body,user=true,auth=false,signal,service='amazon'}={}){const root=regions[platform];if(!root)throw Error('Please select a server region.');const headers={'Content-Type':auth?'application/json':'application/json;charset=UTF-8'};if(auth)headers.Authorization=`${this.session.tokenType||'Bearer'} ${this.session.accessToken}`;else headers.productline='commerce';let response;try{response=await fetch((user?root.user:this.serviceRoot(platform,service))+path,{method:body?'POST':'GET',headers,body:body?JSON.stringify(body):undefined,signal:signal?AbortSignal.any([signal,AbortSignal.timeout(60000)]):AbortSignal.timeout(30000),credentials:'omit'})}catch(e){if(e.name==='AbortError')throw e;throw Error(e.name==='TimeoutError'?'Request timed out. Please retry.':'Unable to connect. Check your network and server region.')}
+ async raw(platform,path,{body,user=true,auth=false,signal,service='amazon',method}={}){const root=regions[platform];if(!root)throw Error('Please select a server region.');const headers={'Content-Type':auth?'application/json':'application/json;charset=UTF-8'};if(auth)headers.Authorization=`${this.session.tokenType||'Bearer'} ${this.session.accessToken}`;else headers.productline='commerce';let response;try{response=await fetch((user?root.user:this.serviceRoot(platform,service))+path,{method:method??(body?'POST':'GET'),headers,body:body?JSON.stringify(body):undefined,signal:signal?AbortSignal.any([signal,AbortSignal.timeout(60000)]):AbortSignal.timeout(30000),credentials:'omit'})}catch(e){if(e.name==='AbortError')throw e;throw Error(e.name==='TimeoutError'?'Request timed out. Please retry.':'Unable to connect. Check your network and server region.')}
  if(!response.ok)throw Error(`Request failed (HTTP ${response.status}).`);return response.json()}
  async login(platform,username,password){return this.raw(platform,'/Login/v2',{body:{username,password}})}
  async choose(platform,token,userId){return this.raw(platform,'/Login/onceTokenLogin',{body:{token,userId}})}
@@ -27,7 +27,7 @@ export class Api {
  async ready(){if(!this.session)throw Error('Please sign in.');if(Date.now()<this.session.expiresAt)return;if(!this.refreshing){const session=this.session,epoch=this.epoch;this.refreshing=(async()=>{const r=await this.raw(session.platform,'/Login/refreshToken?'+new URLSearchParams({refreshToken:session.refreshToken}));if(epoch!==this.epoch)throw Error('Account changed. Please retry.');if(!r.data?.accessToken){await this.clear();throw Error('Session expired. Please sign in again.')}await this.save(session.platform,r.data,session)})().finally(()=>{this.refreshing=null})}return this.refreshing}
  serviceRoot(platform,service){const base=regions[platform]?.data;if(!base)throw Error('Invalid server region.');const routes={amazon:'/commerce-admin-newui',walmart:'/commerce-walmart-ventures-api',target:'/commerce-target'};if(!routes[service])throw Error('Unknown retailer service.');return new URL(routes[service],base).href}
  async request(path,body,signal,user=false){return this.requestService('amazon',path,body,signal,user)}
- async requestService(service,path,body,signal,user=false,expectedEpoch=null){await this.ready();if(signal?.aborted)throw new DOMException('Aborted','AbortError');if(expectedEpoch!==null&&expectedEpoch!==this.epoch)throw Error('Account changed. Please retry.');const epoch=this.epoch,session=this.session;const r=await this.raw(session.platform,path,{body,signal,user,auth:true,service});if(epoch!==this.epoch)throw Error('Account changed. Please retry.');if(r.code!==200)throw Error(r.msg||'The server could not complete this request.');return r.data}
+ async requestService(service,path,body,signal,user=false,expectedEpoch=null,method){await this.ready();if(signal?.aborted)throw new DOMException('Aborted','AbortError');if(expectedEpoch!==null&&expectedEpoch!==this.epoch)throw Error('Account changed. Please retry.');const epoch=this.epoch,session=this.session;const r=await this.raw(session.platform,path,{body,signal,user,auth:true,service,method});if(epoch!==this.epoch)throw Error('Account changed. Please retry.');if(r.code!==200)throw Error(r.msg||'The server could not complete this request.');return r.data}
  // Shared lookup within the active account epoch; do not tie its lifetime
  // to any one product's abort signal. A failed lookup is never cached.
  async requestHistoryInventory(path,body,signal){
@@ -41,13 +41,13 @@ export class Api {
   if(!scope||scope.epoch!==epoch){
    scope={epoch,promise:null};
    this.inventoryScope=scope;
-   scope.promise=this.requestService('amazon','/accountManage/market/search',undefined,undefined,false,epoch).then(marketVendorGroups).catch(error=>{
+   scope.promise=this.requestService('amazon','/accountManage/market/search',undefined,undefined,false,epoch,'POST').then(marketVendorGroups).catch(error=>{
     if(this.inventoryScope===scope)this.inventoryScope=null;
     throw error;
    });
   }
   let mapping;
-  try{mapping=await scope.promise}catch(error){guard();throw Error('Unable to resolve inventory marketplace scope. Please retry.')}
+  try{mapping=await scope.promise}catch(error){guard();const status=/^Request failed \(HTTP (\d{3})\)\.$/.exec(error?.message||'')?.[1];throw Error('Unable to resolve inventory marketplace scope'+(status?' (HTTP '+status+')':'')+'. Please retry.')}
   guard();
   const ids=mapping.get(market);
   if(!ids?.length)throw Error('No vendor groups available for this marketplace.');

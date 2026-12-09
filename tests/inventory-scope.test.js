@@ -14,7 +14,7 @@ function mock(rows=fixture){
  const api=new Api(),calls=[];
  api.session={platform:'US',expiresAt:Date.now()+3600000};
  api.raw=async(platform,path,options)=>{
-  calls.push({platform,path,body:options.body});
+  calls.push({platform,path,body:options.body,method:options.method});
   return {code:200,data:path===lookup?rows:{xAxis:[],sellableOnHandUnits:[]}};
  };
  return {api,calls};
@@ -37,6 +37,7 @@ test('inventory queries use only matching market groups; concurrent queries shar
  await fetchSource(api,'History Sales',p,range,8);
  assert.equal(calls.filter(c=>c.path===lookup).length,1);
  assert.equal(calls[0].body,undefined);
+ assert.equal(calls[0].method,'POST');
  const inv=calls.filter(c=>c.path===inventory);
  assert.deepEqual(inv.map(c=>c.body.vendorGroupIds),[['101','102'],['201'],['101','102']]);
  assert.deepEqual(inv.map(c=>c.body.market),[['US'],['CA'],['US']]);
