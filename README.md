@@ -1,10 +1,14 @@
-# Pacvue Product IQ 4.1.10
+# Pacvue Product IQ 4.1.11
 
 Chrome 原生侧边栏插件，完整源码，无需构建。支持 Amazon、Walmart、Target 商品详情页；读取当前标签页 URL，不向购物页面注入代码。
 
 ## 安装或升级
 
 解压后，用包含 manifest.json 的插件文件夹内文件替换旧目录内容，在 chrome://extensions 点击重新加载，关闭并重新打开侧边栏。保持加载目录不变以保留扩展 ID 和已有登录状态。首次安装开启开发者模式，加载包含 manifest.json 的文件夹。
+
+## 4.1.11 Amazon real-time inventory market scope
+
+- Reuse the authenticated marketplace vendor-group lookup and account-epoch cache for both Real Time Inventory and History Inventory. Pass all matching market group IDs; never query inventory with an empty scope. Preserve all other request fields and aggregation, including real-time hourly data. Sales, price, detail, Walmart, Target, Agent and permissions unchanged. Live real-time inventory parity requires retest.
 
 ## 4.1.10 Marketplace lookup HTTP method
 

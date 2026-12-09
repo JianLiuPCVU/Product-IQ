@@ -30,12 +30,12 @@ export class Api {
  async requestService(service,path,body,signal,user=false,expectedEpoch=null,method){await this.ready();if(signal?.aborted)throw new DOMException('Aborted','AbortError');if(expectedEpoch!==null&&expectedEpoch!==this.epoch)throw Error('Account changed. Please retry.');const epoch=this.epoch,session=this.session;const r=await this.raw(session.platform,path,{body,signal,user,auth:true,service,method});if(epoch!==this.epoch)throw Error('Account changed. Please retry.');if(r.code!==200)throw Error(r.msg||'The server could not complete this request.');return r.data}
  // Shared lookup within the active account epoch; do not tie its lifetime
  // to any one product's abort signal. A failed lookup is never cached.
- async requestHistoryInventory(path,body,signal){
+ async requestInventory(path,body,signal){
   await this.ready();
   const epoch=this.epoch;
   const guard=()=>{if(signal?.aborted)throw new DOMException('Aborted','AbortError');if(epoch!==this.epoch||!this.session)throw Error('Account changed. Please retry.')};
   guard();
-  if(!Array.isArray(body.market)||body.market.length!==1||typeof body.market[0]!=='string')throw Error('History inventory requires one marketplace.');
+  if(!Array.isArray(body.market)||body.market.length!==1||typeof body.market[0]!=='string')throw Error('Inventory requires one marketplace.');
   const market=body.market[0].trim().toUpperCase();
   let scope=this.inventoryScope;
   if(!scope||scope.epoch!==epoch){

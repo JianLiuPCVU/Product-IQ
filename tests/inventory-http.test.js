@@ -10,7 +10,7 @@ test('market lookup sends authenticated bodyless POST; default GET and POST unch
   return {ok:true,json:async()=>({code:200,data:url.endsWith('/accountManage/market/search')?[{name:'US',marketAccountList:[{vendorGroupId:'101'}]}]:{}})};
  };
  try{
-  await api.requestHistoryInventory('/Inventory/getInventoryForecastPageChart',{market:['US']});
+  await api.requestInventory('/Inventory/getInventoryForecastPageChart',{market:['US']});
   await api.request('/exampleGet',undefined);
   await api.request('/examplePost',{a:1});
   assert.deepEqual(calls.map(c=>c.method),['POST','POST','GET','POST']);
@@ -28,7 +28,7 @@ test('market lookup HTTP failure is visible and prevents inventory query',async(
  const originalFetch=globalThis.fetch;
  globalThis.fetch=async(url,options)=>{calls.push({url,method:options.method});return {ok:false,status:405}};
  try{
-  await assert.rejects(api.requestHistoryInventory('/Inventory/getInventoryForecastPageChart',{market:['US']}),/HTTP 405/);
+  await assert.rejects(api.requestInventory('/Inventory/getInventoryForecastPageChart',{market:['US']}),/HTTP 405/);
   assert.equal(calls.length,1);
   assert.equal(calls[0].method,'POST');
  }finally{globalThis.fetch=originalFetch}

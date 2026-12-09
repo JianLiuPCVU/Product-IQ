@@ -90,3 +90,22 @@ test('aborted caller does not send inventory or cancel another caller sharing th
  assert.equal(calls.filter(c=>c.path===lookup).length,1);
  assert.deepEqual(calls.filter(c=>c.path===inventory).map(c=>c.body.vendorGroupIds),[['201']]);
 });
+
+test('real-time inventory uses the same market scope as historical inventory and does not affect sales',async()=>{
+ const {api,calls}=mock();
+ const real='/Inventory/getHighlyAvailableInventoryPageChart';
+ await Promise.all([
+  fetchSource(api,'Realtime Inventory',p,range,8),
+  fetchSource(api,'History Inventory',p,range,8)
+ ]);
+ await fetchSource(api,'Realtime Inventory',{...p,countryCode:'CA'},range,8,undefined,'H');
+ await fetchSource(api,'Realtime Sales',p,range,8);
+ assert.equal(calls.filter(c=>c.path===lookup).length,1);
+ assert.deepEqual(calls.filter(c=>c.path===real).map(c=>c.body.vendorGroupIds),[['101','102'],['201']]);
+ assert.deepEqual(calls.filter(c=>c.path===real).map(c=>c.body.market),[['US'],['CA']]);
+ assert.ok(calls.filter(c=>c.path===real).every(c=>c.body.repSuggestionType==='4'&&!('needPurchase' in c.body)));
+ assert.deepEqual(calls.filter(c=>c.path===inventory)[0].body.vendorGroupIds,['101','102']);
+ assert.deepEqual(calls.at(-1).body.vendorGroupIds,[]);
+ await assert.rejects(fetchSource(api,'Realtime Inventory',{...p,countryCode:'DE'},range,8),/No vendor groups/);
+ assert.equal(calls.filter(c=>c.path===real).length,2);
+});
