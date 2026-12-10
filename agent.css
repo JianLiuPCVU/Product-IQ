@@ -886,3 +886,19 @@ body:has(#login:not([hidden])) footer{border-top:0}
 .agent-nav{position:sticky;top:0;z-index:20}
 body:not(.agent-mode)>header{position:sticky;top:0;z-index:21}
 body:not(.agent-mode) .agent-nav{top:40px}
+
+/* Responsive date field: keep the full dates clear of the calendar icon. */
+#dashboard .date-control{container:piq-date / inline-size;min-width:0}
+#dashboard #dateRange{min-width:0;min-height:36px;height:auto;flex-wrap:wrap;align-content:center;row-gap:2px;padding:4px 40px 4px 12px;letter-spacing:0}
+#dashboard #dateRange .date-seg,#dashboard #dateRange .date-sep{flex:none;white-space:nowrap}
+#dashboard .date-control .date-icon{top:calc(50% + 6px);transform:translateY(-50%)}
+@container piq-date (max-width:350px){
+ #dashboard #dateRange{padding-left:8px;padding-right:34px}
+ #dashboard #dateRange::before{padding-right:6px;margin-right:3px}
+ #dashboard #dateRange .date-seg{padding-inline:3px}
+ #dashboard #dateRange .date-sep{margin-inline:1px}
+ #dashboard .date-control .date-icon{right:20px}
+}
+@container piq-date (max-width:300px){
+ #dashboard #dateRange::before{display:none}
+}
