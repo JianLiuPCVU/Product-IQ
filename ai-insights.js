@@ -112,7 +112,7 @@ async function runQuick(api,owner,s,signal,onProgress){
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
 const btn=(text,cls)=>{const e=el('button',text,cls);e.type='button';return e};
 export function installAIInsights({api,agent,container,getSnapshot}){
- const header=el('div',null,'aii-header'),title=el('strong','✦ AI Insights'),toggleLabel=el('label',null,'aii-toggle'),toggle=el('input'),content=el('div',null,'aii-content'),note=el('small','','aii-note');
+ const header=el('div',null,'aii-header'),title=el('strong','AI Insights'),toggleLabel=el('label',null,'aii-toggle'),toggle=el('input'),content=el('div',null,'aii-content'),note=el('small','','aii-note');
  toggle.type='checkbox';toggle.checked=true;toggle.setAttribute('aria-label','Automatically analyze loaded product data');toggleLabel.append(toggle,el('span','Auto'));header.append(title,toggleLabel);container.append(header,content,note);
  let enabled=true,initialized=false,current=null,key=null,request=null,result=null,previewBrief='',progressStage='',briefComplete=false,progressFrame=0,failed=null,account=null,timer=null,opening=false;
  const cache=new Map(),ttl=5*60*1000;
@@ -150,8 +150,8 @@ export function installAIInsights({api,agent,container,getSnapshot}){
   if(!initialized){content.replaceChildren(el('p','Loading AI Insights preferences…'));return}
   if(!account){content.replaceChildren(el('p','AI Insights requires a verified account.'));return}
   if(!enabled){manual(current);return}
-  if(result){const details=btn('View details →','aii-link');details.disabled=opening;details.onclick=async()=>{if(opening)return;const expected=key,r=result,owner=account;opening=true;details.disabled=true;try{if(expected!==key||owner!==historyOwner(api.session))return;const ok=await agent.openInsight(r.record,owner);if(!ok&&expected===key)note.textContent='Finish your current Agent reply or clear your draft before opening this analysis.'}catch{if(expected===key)note.textContent='Could not open the analysis. Please retry.'}finally{opening=false;if(expected===key)details.disabled=false}};
-   content.replaceChildren(el('p',result.brief),details);note.textContent=current.range.start+' to '+current.range.end+' · '+current.mode+(current.compare!=='None'?' · '+current.compare:'')+' · AI-generated';return}
+  if(result){const details=btn('View Details →','aii-link');details.disabled=opening;details.onclick=async()=>{if(opening)return;const expected=key,r=result,owner=account;opening=true;details.disabled=true;try{if(expected!==key||owner!==historyOwner(api.session))return;const ok=await agent.openInsight(r.record,owner);if(!ok&&expected===key)note.textContent='Finish your current Agent reply or clear your draft before opening this analysis.'}catch{if(expected===key)note.textContent='Could not open the analysis. Please retry.'}finally{opening=false;if(expected===key)details.disabled=false}};
+   const footer=el('div',null,'aii-footer'),meta=el('small',current.mode+(current.compare!=='None'?' · '+current.compare:'')+' · AI-generated','aii-note');meta.title=current.range.start+' to '+current.range.end;footer.append(meta,details);content.replaceChildren(el('p',result.brief),footer);note.textContent='';return}
   if(request){showLoading(previewBrief&&!briefComplete?'Generating summary…':briefComplete?'Finishing details and suggested questions…':progressStage||'Analyzing product performance…',previewBrief,briefComplete);return}
   if(failed){const retry=btn('Retry','aii-link');retry.onclick=()=>{failed=null;update()};content.replaceChildren(el('p',failed),retry);return}
   if(!current.ready){showLoading('Waiting for product metrics…');return}

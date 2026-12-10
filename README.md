@@ -1,10 +1,16 @@
-# Pacvue Product IQ 4.1.12
+# Pacvue Product IQ 4.2.0
 
 Chrome 原生侧边栏插件，完整源码，无需构建。支持 Amazon、Walmart、Target 商品详情页；读取当前标签页 URL，不向购物页面注入代码。
 
 ## 安装或升级
 
 解压后，用包含 manifest.json 的插件文件夹内文件替换旧目录内容，在 chrome://extensions 点击重新加载，关闭并重新打开侧边栏。保持加载目录不变以保留扩展 ID 和已有登录状态。首次安装开启开发者模式，加载包含 manifest.json 的文件夹。
+
+## 4.2.0 UX refresh test branch
+
+- Port the ProductIQ UI from JianLiuPCVU/demo-pages at ba4f0f0472b262d92a9b142f21394d0445bf89a8 into the 4.1.12 production baseline. No demo entrypoint or mocked dev runtime is included. Preserve API/data/retailer/permissions/Agent protocol/history/debug/report/interactions and analytics modules.
+- Bring in updated login and product layouts, date selector, charts, tooltips, local icons, Agent welcome/chat/history and progress display, and AI Insights layout. Metrics only change palette. Keep draft-before-send for suggestions and retry; no automatic resend. Progress only represents received public steps or a neutral waiting state.
+- Feature branch feature/ux-refresh; not merged or published. Verify real extension login, three-retailer data, all Amazon market scope payloads, date/comparison/aggregation, Auto and View Details, Agent streaming, Stop, retry draft, question/report/history, Debug visibility and narrow widths before release.
 
 ## 4.1.12 Amazon sales marketplace scope
 

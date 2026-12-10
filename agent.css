@@ -1,34 +1,34 @@
 /* Agent preview, scoped to avoid changing Product Insights. */
 .agent-nav{display:flex;border-bottom:1px solid #e6eaee;margin:0 0 6px;gap:4px}
 .agent-nav button{background:transparent;border-radius:0;border-bottom:2px solid transparent;color:#515d6b;padding:9px 3px}
-.agent-nav button[aria-pressed=true]{color:#a24b13;border-bottom-color:#f78b36;font-weight:650}
+.agent-nav button[aria-pressed=true]{color:#004BA8;border-bottom-color:#004BA8;font-weight:650}
 .agent-view[hidden]{display:none!important}
 .agent-view{display:flex;flex-direction:column;min-width:0;gap:8px;padding:5px 0 12px}
 .agent-bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.agent-state{font-size:11px;color:#515d6b}
+.agent-state{font-size:12px;color:#515d6b}
 .agent-secondary{width:auto;background:#f0f3f6;padding:6px 10px}
-.agent-context{display:flex;align-items:flex-start;gap:7px;background:#f6f7f9;border:1px solid #e7ebef;padding:8px;border-radius:7px;margin:0;font-size:11px;overflow-wrap:anywhere}
-.agent-context input{width:auto;margin:2px 0 0;flex-shrink:0;accent-color:#e87824}
-.agent-note{font-size:11px;color:#667380;overflow-wrap:anywhere}
+.agent-context{display:flex;align-items:flex-start;gap:7px;background:#f6f7f9;border:1px solid #e7ebef;padding:8px;border-radius:7px;margin:0;font-size:12px;overflow-wrap:anywhere}
+.agent-context input{width:auto;margin:2px 0 0;flex-shrink:0;accent-color:#004BA8}
+.agent-note{font-size:12px;color:#667380;overflow-wrap:anywhere}
 .agent-log{min-height:180px;max-height:calc(100vh - 300px);overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:14px;padding:8px 2px;overflow-wrap:anywhere;font-size:12px}
 .agent-empty{margin:24px 4px;color:#667380;text-align:center}
-.agent-user{align-self:flex-end;max-width:94%;padding:9px 11px;background:#fff0e4;border-radius:9px;white-space:pre-wrap}
+.agent-user{align-self:flex-end;max-width:94%;padding:9px 11px;background:#D9E4F2;border-radius:9px;white-space:pre-wrap}
 .agent-user small{margin-top:5px;color:#75573f}
 .agent-user small:empty,.agent-note:empty,.agent-steps:empty{display:none}
 .agent-assistant{min-width:0;display:flex;flex-direction:column;gap:7px}
-.agent-name{color:#a24b13;font-size:12px}
+.agent-name{color:#004BA8;font-size:12px}
 .agent-steps{background:#f5f7f9;border-radius:7px;padding:7px 9px;max-height:180px;overflow:auto}
-.agent-step{padding:3px 0}.agent-step strong{font-size:10px;font-weight:550}.agent-step small{font-size:10px;margin:2px 0 0 12px}
+.agent-step{padding:3px 0}.agent-step strong{font-size:12px;font-weight:550}.agent-step small{font-size:12px;margin:2px 0 0 12px}
 .agent-answer{min-width:0;line-height:1.55}.agent-answer p{margin:0 0 7px}.agent-answer h3,.agent-answer h4,.agent-answer h5,.agent-answer h6{font-size:13px;margin:7px 0}.agent-answer ul,.agent-answer ol{padding-left:18px;margin:5px 0}.agent-answer li{margin:3px 0}
-.agent-table-wrap{overflow-x:auto;margin:5px 0 9px}.agent-answer table{border-collapse:collapse;font-size:11px;width:100%}.agent-answer td,.agent-answer th{border:1px solid #e2e6eb;padding:5px;text-align:left;white-space:normal;min-width:55px}.agent-answer th{background:#f5f7f9}
+.agent-table-wrap{overflow-x:auto;margin:5px 0 9px}.agent-answer table{border-collapse:collapse;font-size:12px;width:100%}.agent-answer td,.agent-answer th{border:1px solid #e2e6eb;padding:5px;text-align:left;white-space:normal;min-width:55px}.agent-answer th{background:#f5f7f9}
 .agent-answer pre{overflow-x:auto;padding:8px;background:#f5f7f9;border-radius:5px;white-space:pre-wrap}.agent-answer code{background:#f1f3f6}
 .agent-form{display:flex;flex-direction:column;gap:6px;margin:0}.agent-form textarea{font:inherit;resize:vertical;width:100%;min-height:64px;padding:9px;border:1px solid #d5dce5;border-radius:7px;color:#17212e}.agent-form button{align-self:flex-end;width:auto;min-width:72px}
 
-.agent-history[hidden]{display:none!important}.agent-history{display:flex;flex-direction:column;gap:4px;max-height:230px;overflow:auto;border:1px solid #e5e9ed;border-radius:7px;padding:8px}.agent-history-item{width:100%;text-align:left;background:#f6f7f9;overflow-wrap:anywhere;font-size:11px;padding:7px 9px}.agent-history-item[aria-pressed=true]{background:#fff0e4;color:#a24b13}.agent-history-item small{margin-top:3px}.agent-history>strong{font-size:11px}.agent-bar .agent-state{margin-right:auto}
+.agent-history[hidden]{display:none!important}.agent-history{display:flex;flex-direction:column;gap:4px;max-height:230px;overflow:auto;border:1px solid #e5e9ed;border-radius:7px;padding:8px}.agent-history-item{width:100%;text-align:left;background:#f6f7f9;overflow-wrap:anywhere;font-size:12px;padding:7px 9px}.agent-history-item[aria-pressed=true]{background:#D9E4F2;color:#004BA8}.agent-history-item small{margin-top:3px}.agent-history>strong{font-size:12px}.agent-bar .agent-state{margin-right:auto}
 
-.agent-form button[hidden],.agent-debug[hidden]{display:none!important}.agent-form .agent-stop{background:#fff1e7;border:1px solid #f0b489;color:#9a4614;min-width:84px}.agent-bar{flex-wrap:wrap}.agent-debug{border:1px solid #e5e9ed;border-radius:7px;background:#f8fafb;padding:8px;display:flex;flex-direction:column;gap:6px}.agent-debug-label{display:flex;align-items:center;gap:6px;margin:0;font-size:11px}.agent-debug-label input{width:auto;margin:0;accent-color:#e87824}.agent-debug textarea{width:100%;resize:vertical;min-height:90px;border:1px solid #d5dce5;border-radius:5px;padding:6px;background:white;font:10px/1.4 monospace;white-space:pre;overflow:auto}.agent-debug-actions{display:flex;justify-content:flex-end;gap:5px}
+.agent-form button[hidden],.agent-debug[hidden]{display:none!important}.agent-form .agent-stop{background:#DDE7F3;border:1px solid #447BBF;color:#004BA8;min-width:84px}.agent-bar{flex-wrap:wrap}.agent-debug{border:1px solid #e5e9ed;border-radius:7px;background:#f8fafb;padding:8px;display:flex;flex-direction:column;gap:6px}.agent-debug-label{display:flex;align-items:center;gap:6px;margin:0;font-size:12px}.agent-debug-label input{width:auto;margin:0;accent-color:#004BA8}.agent-debug textarea{width:100%;resize:vertical;min-height:90px;border:1px solid #d5dce5;border-radius:5px;padding:6px;background:white;font:12px/1.4 monospace;white-space:pre;overflow:auto}.agent-debug-actions{display:flex;justify-content:flex-end;gap:5px}
 
-.agent-reports:empty{display:none}.agent-reports,.agent-report-body{display:flex;flex-direction:column;gap:10px;min-width:0}.agent-report-card,.agent-report-chart{border:1px solid #e2e6eb;border-radius:8px;padding:9px;display:flex;flex-direction:column;gap:7px;min-width:0}.agent-report-card>strong{color:#a24b13}.agent-report-card button[hidden]{display:none!important}.agent-report-card button{align-self:flex-start}.agent-report-chart>strong{font-size:12px;overflow-wrap:anywhere}.agent-report-plot svg{display:block;width:100%;height:auto}.agent-report-legend,.agent-report-pie-legend{display:flex;flex-wrap:wrap;gap:6px 10px;font-size:11px}.agent-report-legend span,.agent-report-pie-legend span{display:flex;align-items:center;gap:5px}.agent-report-legend i,.agent-report-pie-legend i{width:8px;height:8px;border-radius:2px;flex-shrink:0}.agent-report-pie{display:flex;flex-direction:column;align-items:center;gap:6px}.agent-report-pie svg{width:min(100%,200px);height:auto}.agent-report-pie-legend{flex-direction:column;align-self:flex-start}.agent-report-chart details summary{cursor:pointer;font-size:11px;color:#536273}.agent-report-chart .agent-answer{font-size:11px}.agent-report-chart .agent-table-wrap{max-width:100%}.agent-report-card .agent-answer table{width:max-content;min-width:100%}
+.agent-reports:empty{display:none}.agent-reports,.agent-report-body{display:flex;flex-direction:column;gap:10px;min-width:0}.agent-report-card,.agent-report-chart{border:1px solid #e2e6eb;border-radius:8px;padding:9px;display:flex;flex-direction:column;gap:7px;min-width:0}.agent-report-card>strong{color:#004BA8}.agent-report-card button[hidden]{display:none!important}.agent-report-card button{align-self:flex-start}.agent-report-chart>strong{font-size:12px;overflow-wrap:anywhere}.agent-report-plot svg{display:block;width:100%;height:auto}.agent-report-legend,.agent-report-pie-legend{display:flex;flex-wrap:wrap;gap:6px 10px;font-size:12px}.agent-report-legend span,.agent-report-pie-legend span{display:flex;align-items:center;gap:5px}.agent-report-legend i,.agent-report-pie-legend i{width:8px;height:8px;border-radius:2px;flex-shrink:0}.agent-report-pie{display:flex;flex-direction:column;align-items:center;gap:6px}.agent-report-pie svg{width:min(100%,200px);height:auto}.agent-report-pie-legend{flex-direction:column;align-self:flex-start}.agent-report-chart details summary{cursor:pointer;font-size:12px;color:#536273}.agent-report-chart .agent-answer{font-size:12px}.agent-report-chart .agent-table-wrap{max-width:100%}.agent-report-card .agent-answer table{width:max-content;min-width:100%}
 
 /* 4.0.5: viewport layout applies only while the Agent module is selected.
    Main chat is the sole vertical page scroller; Insights retains its layout. */
@@ -59,7 +59,7 @@ body.agent-mode .agent-nav{flex:none}
 .agent-step{padding:4px 0}
 .agent-history,.agent-debug{max-height:none;overflow:visible;margin:0 0 10px}
 .agent-history-item,.agent-history>strong,.agent-debug-label{font-size:13px}
-.agent-debug textarea{font-size:11px;max-height:220px}
+.agent-debug textarea{font-size:12px;max-height:220px}
 .agent-form{gap:7px}
 .agent-form textarea{font-size:14px;line-height:1.55;resize:none;height:76px;min-height:0}
 .agent-form button{min-width:80px}
@@ -84,7 +84,7 @@ body.agent-mode .agent-nav{flex:none}
  .agent-context{padding:4px}
  .agent-form textarea{height:44px}
  .agent-bar button,.agent-form button{padding-block:4px}
- .agent-view>.agent-note{font-size:11px}
+ .agent-view>.agent-note{font-size:12px}
 }
 
 /* Dynamic question cards and review-before-send follow-ups. */
@@ -96,58 +96,58 @@ body.agent-mode .agent-nav{flex:none}
 .agent-question legend{font-size:13px;font-weight:650;padding:0 4px;max-width:100%;overflow-wrap:anywhere}
 .agent-question p{margin:0 0 7px;font-size:13px}
 .agent-question .agent-choice{display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.45;font-weight:450;margin:6px 0;padding:6px;border-radius:5px;background:#f7f8fa;cursor:pointer}
-.agent-choice:has(input:checked){background:#fff0e4}
-.agent-choice input{width:auto;margin:3px 0 0;padding:0;accent-color:#df7627;flex-shrink:0}
+.agent-choice:has(input:checked){background:#D9E4F2}
+.agent-choice input{width:auto;margin:3px 0 0;padding:0;accent-color:#004BA8;flex-shrink:0}
 .agent-choice>span{min-width:0;overflow-wrap:anywhere}
 .agent-choice small{margin-top:3px}
 .agent-question>input{font-size:13px}
 .agent-interaction>.agent-secondary{align-self:flex-start}
 .agent-suggestion{background:#f4f6f8;text-align:left;white-space:normal;overflow-wrap:anywhere;line-height:1.5;color:#34465b;font-weight:450}
-.agent-suggestion:hover:not(:disabled){background:#fff0e4;color:#a24b13}
+.agent-suggestion:hover:not(:disabled){background:#D9E4F2;color:#004BA8}
 
 /* AI Insights lives in Product Insights, not the Agent conversation viewport. */
-.aii-card{border:1px solid #eadfd3;background:#fffcf8;border-radius:8px;margin:10px 0;padding:11px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.aii-card{border:1px solid #A8C2E1;background:#FFFCF8;border-radius:8px;margin:10px 0;padding:11px;display:flex;flex-direction:column;gap:8px;min-width:0}
 .aii-header{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.aii-header>strong{color:#a24b13;font-size:14px;font-weight:650}
+.aii-header>strong{color:#004BA8;font-size:14px;font-weight:650}
 .aii-toggle{display:flex;align-items:center;gap:5px;margin:0;font-weight:500;color:#526173;font-size:12px;cursor:pointer}
 .aii-toggle input{width:30px;height:17px;appearance:none;background:#aeb6c0;border:0;border-radius:12px;margin:0;padding:0;position:relative;cursor:pointer}
-.aii-toggle input:checked{background:#ed872e}
+.aii-toggle input:checked{background:#004BA8}
 .aii-toggle input::after{content:'';position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0002}
 .aii-toggle input:checked::after{left:15px}
 .aii-content{display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:1.55;overflow-wrap:anywhere}
 .aii-content p{margin:0}
-.aii-note{font-size:11px;color:#687584}
+.aii-note{font-size:12px;color:#687584}
 .aii-note:empty{display:none}
-.aii-link{align-self:flex-end;width:auto;background:transparent;color:#a24b13;padding:3px 0;font-weight:600;font-size:12px}
+.aii-link{align-self:flex-end;width:auto;background:transparent;color:#004BA8;padding:3px 0;font-weight:600;font-size:12px}
 .aii-link:hover{text-decoration:underline}
 .aii-ask{font-size:13px;color:#46566a}
 .aii-question{text-align:left;background:#fff;border:1px solid #e7e1da;font-size:12px;font-weight:500;padding:7px 8px;color:#46566a}
-.aii-question:hover:not(:disabled){background:#fff0e4;color:#a24b13}
+.aii-question:hover:not(:disabled){background:#D9E4F2;color:#004BA8}
 
 /* AI Insights: live progress stays compact inside the summary card. */
 .aii-progress{display:flex;align-items:center;gap:7px;color:#687584;font-size:12px;line-height:1.45;min-height:18px}
-.aii-progress-dot{width:7px;height:7px;border-radius:50%;background:#e87824;flex:0 0 7px;animation:aii-pulse 1.35s ease-in-out infinite}
+.aii-progress-dot{width:7px;height:7px;border-radius:50%;background:#004BA8;flex:0 0 7px;animation:aii-pulse 1.35s ease-in-out infinite}
 @keyframes aii-pulse{0%,100%{opacity:.35}50%{opacity:1}}
 @media(prefers-reduced-motion:reduce){.aii-progress-dot{animation:none}}
 
 /* 4.1.3: recognizable AI generation state, no simulated percent or progress. */
-.aii-card[data-generating="true"]{border-color:#efb581;box-shadow:0 0 0 1px #ed872e16;position:relative}
-.aii-card[data-generating="true"]::before{content:'';position:absolute;top:-1px;left:8px;right:8px;height:3px;border-radius:4px;background:linear-gradient(90deg,#f9d9bd 0%,#ed872e 35%,#fff2dc 50%,#ed872e 65%,#f9d9bd 100%);background-size:220% 100%;animation:aii-edge-flow 1.8s linear infinite;pointer-events:none}
+.aii-card[data-generating="true"]{border-color:#3D76BD;box-shadow:0 0 0 1px #004BA816;position:relative}
+.aii-card[data-generating="true"]::before{content:'';position:absolute;top:-1px;left:8px;right:8px;height:3px;border-radius:4px;background:linear-gradient(90deg,#9CB9DD 0%,#004BA8 35%,#D4E0F0 50%,#004BA8 65%,#9CB9DD 100%);background-size:220% 100%;animation:aii-edge-flow 1.8s linear infinite;pointer-events:none}
 .aii-loading{display:flex;flex-direction:column;gap:10px;min-width:0}
-.aii-live-status{display:flex;align-items:center;gap:8px;min-height:26px;color:#a24b13;font-size:13px;font-weight:550}
-.aii-live-spark{display:inline-flex;align-items:center;justify-content:center;flex:0 0 26px;width:26px;height:26px;border-radius:8px;background:#ffebd6;color:#d67425;font-size:21px;line-height:1;animation:aii-spark 1.6s ease-in-out infinite}
+.aii-live-status{display:flex;align-items:center;gap:8px;min-height:26px;color:#004BA8;font-size:13px;font-weight:550}
+.aii-live-spark{display:inline-flex;align-items:center;justify-content:center;flex:0 0 26px;width:26px;height:26px;border-radius:8px;background:#C9D9EC;color:#004BA8;font-size:21px;line-height:1;animation:aii-spark 1.6s ease-in-out infinite}
 .aii-stage-text{min-width:0;overflow-wrap:anywhere}
 .aii-live-dots{display:inline-flex;gap:3px;align-items:center;flex-shrink:0}
-.aii-live-dots i{width:5px;height:5px;border-radius:50%;background:#df822f;animation:aii-dot-bounce 1.2s ease-in-out infinite}
+.aii-live-dots i{width:5px;height:5px;border-radius:50%;background:#004BA8;animation:aii-dot-bounce 1.2s ease-in-out infinite}
 .aii-live-dots i:nth-child(2){animation-delay:.15s}.aii-live-dots i:nth-child(3){animation-delay:.3s}
 .aii-skeleton{display:flex;flex-direction:column;gap:8px;padding:2px 0 7px}
-.aii-skeleton i{display:block;height:10px;border-radius:5px;background:linear-gradient(100deg,#f0e6dc 15%,#ffdab5 45%,#fff3e5 53%,#f0e6dc 80%);background-size:250% 100%;animation:aii-shimmer 1.65s linear infinite}
+.aii-skeleton i{display:block;height:10px;border-radius:5px;background:linear-gradient(100deg,#BBCFE8 15%,#9CB9DD 45%,#DDE7F3 53%,#BBCFE8 80%);background-size:250% 100%;animation:aii-shimmer 1.65s linear infinite}
 .aii-skeleton i:nth-child(2){width:87%;animation-delay:.12s}.aii-skeleton i:nth-child(3){width:62%;animation-delay:.24s}
 .aii-live-text{min-height:2.8em}
-.aii-live-text.aii-streaming::after{content:'';display:inline-block;width:2px;height:1em;background:#d67425;margin-left:3px;vertical-align:-.1em;animation:aii-cursor .9s steps(2,start) infinite}
+.aii-live-text.aii-streaming::after{content:'';display:inline-block;width:2px;height:1em;background:#004BA8;margin-left:3px;vertical-align:-.1em;animation:aii-cursor .9s steps(2,start) infinite}
 @keyframes aii-edge-flow{from{background-position:220% 0}to{background-position:0 0}}
 @keyframes aii-shimmer{from{background-position:250% 0}to{background-position:0 0}}
-@keyframes aii-spark{0%,100%{transform:scale(.94);box-shadow:0 0 0 0 #ed872e25}50%{transform:scale(1.10);box-shadow:0 0 0 5px #ed872e16}}
+@keyframes aii-spark{0%,100%{transform:scale(.94);box-shadow:0 0 0 0 #004BA825}50%{transform:scale(1.10);box-shadow:0 0 0 5px #004BA816}}
 @keyframes aii-dot-bounce{0%,65%,100%{transform:translateY(0);opacity:.48}30%{transform:translateY(-4px);opacity:1}}
 @keyframes aii-cursor{to{opacity:0}}
 @media(prefers-reduced-motion:reduce){.aii-card[data-generating="true"]::before,.aii-live-spark,.aii-live-dots i,.aii-skeleton i,.aii-live-text.aii-streaming::after{animation:none}}
@@ -156,9 +156,733 @@ body.agent-mode .agent-nav{flex:none}
 .aii-quick-row{display:flex;flex-wrap:wrap;align-items:center;gap:5px 9px;min-width:0}
 .aii-quick-row .aii-ask{flex:0 0 auto;white-space:nowrap;font-size:12px}
 .aii-quick-actions{display:flex;flex:1 1 auto;flex-wrap:wrap;align-items:center;gap:5px;min-width:0}
-.aii-quick-actions .aii-quick-chip{display:inline-flex;align-items:center;justify-content:center;gap:4px;width:auto;max-width:100%;min-height:28px;padding:4px 8px;border:1px solid #e7d9c9;border-radius:14px;background:#fff;color:#46566a;line-height:1.35;white-space:normal;text-align:center;overflow-wrap:anywhere;font-size:12px}
-.aii-quick-actions .aii-quick-chip:hover:not(:disabled){background:#fff0e4;color:#a24b13;border-color:#edb68b}
-.aii-chip-arrow{flex-shrink:0;font-size:11px;color:#a24b13}
+.aii-quick-actions .aii-quick-chip{display:inline-flex;align-items:center;justify-content:center;gap:4px;width:auto;max-width:100%;min-height:28px;padding:4px 8px;border:1px solid #97B5DB;border-radius:14px;background:#fff;color:#46566a;line-height:1.35;white-space:normal;text-align:center;overflow-wrap:anywhere;font-size:12px}
+.aii-quick-actions .aii-quick-chip:hover:not(:disabled){background:#D9E4F2;color:#004BA8;border-color:#457CC0}
+.aii-chip-arrow{flex-shrink:0;font-size:12px;color:#004BA8}
 
 /* Published installs never show development diagnostics. */
 .agent-bar button[hidden]{display:none!important}
+
+/* Module cards: Insights page on a #F3F3F6 background, each module a white card with 6px radius. */
+:root{--page-bg:#F3F3F6;--card-bg:#fff;--card-radius:6px;--card-pad:12px;--card-gap:10px}
+body:not(.agent-mode):has(#workspace:not([hidden])){background:var(--page-bg)}
+
+.aii-card,
+.performance-shell,
+.price-section,
+#productInfo:not([hidden]){
+  background:var(--card-bg);
+  border:0;
+  border-radius:var(--card-radius);
+  padding:var(--card-pad);
+  margin:var(--card-gap) 0 0;
+  box-shadow:none;
+}
+.price-section{border-top:0;border-bottom:0;padding-top:var(--card-pad);margin-bottom:var(--card-gap)}
+#productInfo .product-detail{padding:0;margin:0;border-bottom:0}
+
+/* AI Insights: keep the generating accent, drop the old warm border */
+.aii-card[data-generating="true"]{border:0;box-shadow:none}
+
+/* Performance card: tabs as a segmented control inside the card */
+.performance-shell .tabs{background:var(--page-bg);border:0;border-radius:4px;padding:2px;gap:2px}
+.performance-shell .tabs button{border:0;border-radius:3px;padding:6px 8px}
+.performance-shell .tabs button[aria-selected=true]{background:#fff;border-bottom:0;box-shadow:0 1px 2px #1f29371a}
+.performance-shell .metrics-container{padding:8px 0 0}
+
+/* Header bar: white, above the gray Insights page */
+header{background:#fff}
+
+/* Card section titles (Performance Trend, Price History): 16px, semibold, #45464F, capitalized */
+.section-heading h2{font-size:16px;font-weight:600;color:#45464F;text-transform:capitalize;letter-spacing:0}
+
+/* Product context + filter card (min 12px), and Price History legend below the chart */
+
+/* ---------- 1A. Product row ---------- */
+.product-toolbar{padding:10px 0 8px}
+.asin-line{font-size:14px;font-weight:600;color:#17212e;letter-spacing:.1px}
+
+/* ---------- 1B. Filter card (date + compare) ---------- */
+.date-control{background:#fff;border:0;border-radius:6px 6px 0 0;padding:0 12px;min-height:40px;border-bottom:1px solid #ECEDF1}
+.date-icon{font-size:13px;color:#8b95a2;padding:0}
+#dateRange{font-size:13px;font-weight:600;color:#17212e;padding:10px 8px;flex:1}
+#dateRange::after{content:'▾';float:right;color:#8b95a2;font-weight:400}
+.comparison-control{background:#fff;border-radius:0 0 6px 6px;padding:12px;min-height:40px}
+.comparison-control:has(+ #compareRange:not([hidden])){border-radius:0}
+
+/* ---------- 1C. Labels and helpers: 12px minimum ---------- */
+.comparison-control>span{font-size:12px;color:#6b7684}
+.compare-tabs button{font-size:12px;padding:4px 9px}
+#compareRange:not([hidden]){display:block;background:#fff;border-radius:0 0 6px 6px;margin:0;padding:0 12px 10px;font-size:12px;color:#6b7684}
+
+/* ---------- 2. Price History legend below the chart ---------- */
+.price-layout{display:flex;flex-direction:column;height:auto;gap:6px}
+.price-layout .plot-canvas{height:156px}
+.price-layout .seller-list{height:auto;max-height:none;overflow:visible;display:flex;flex-wrap:wrap;gap:2px 12px;padding:0}
+.price-layout .seller-legend{width:auto;font-size:12px;padding:3px 2px}
+.price-layout .seller-name{max-width:220px}
+
+/* Header + tab bar on white, toolbar SVG icons, dark tooltip */
+/* Module tab bar (Product Insights / Pacvue Agent) on white, edge to edge */
+.agent-nav{background:#fff;margin:0 -12px 6px;padding:0 12px}
+
+/* Product toolbar icon buttons: bundled 20px SVG icons, color follows the button via mask */
+.product-actions .icon-button{width:28px;height:28px;padding:0;font-size:0;display:inline-flex;align-items:center;justify-content:center;color:#66666C}
+.product-actions .icon-button::before{content:'';flex:none;width:var(--icon-size,20px);height:var(--icon-size,20px);background-color:currentColor;-webkit-mask:var(--icon) center/contain no-repeat;mask:var(--icon) center/contain no-repeat}
+/* Optical balance: the SVGs draw their shapes at different sizes inside the 24px canvas
+   (open ~18/24, information ~16.4/24, refresh ~15.7/24). Enlarge the smaller ones so all three read the same. */
+#toggleDetails{--icon-size:22px}
+#refresh{--icon-size:23px}
+.product-actions .icon-button:hover:not(:disabled),#toggleDetails[aria-expanded=true]{color:#294a68}
+#toggleDetails{--icon:url(assets/icons/information.svg)}
+#refresh{--icon:url(assets/icons/refresh.svg)}
+#analytics{--icon:url(assets/icons/open.svg)}
+
+/* Dark tooltip (title + explanation) for the toolbar icons */
+.piq-tooltip{position:absolute;z-index:50;max-width:min(240px,calc(100vw - 16px));padding:8px 10px;background:#2B2B2B;color:#fff;border-radius:6px;box-shadow:0 4px 14px #0000002e;font-size:12px;line-height:1.45;pointer-events:none}
+.piq-tooltip[hidden]{display:none}
+.piq-tooltip strong{display:block;font-size:13px;font-weight:600;margin-bottom:2px}
+.piq-tooltip span{display:block;color:#ffffffd9}
+.piq-tooltip::before{content:'';position:absolute;top:-5px;left:var(--arrow-x,50%);width:10px;height:10px;background:#2B2B2B;transform:translateX(-50%) rotate(45deg);border-radius:1px}
+
+/* Header: drop the "Product insights" subtitle */
+header small{display:none}
+
+/* Header account text */
+#account{color:#66666C}
+
+/* AI Insights: Agent logo + AI-blue theme from the logo palette; no pulsing logo while loading */
+:root{--ai-navy:#0253B6;--ai-blue:#0253B6;--ai-light:#A6C3E5;--ai-soft:#D9E5F4;--ai-tint:#F2F6FB}
+
+/* 1. Title with logo */
+.aii-header>strong{display:inline-flex;align-items:center;gap:6px;color:var(--ai-navy)}
+.aii-header>strong::before{content:'';flex:none;width:16px;height:16px;background:url(assets/icons/ai-insights.svg) center/contain no-repeat}
+
+/* 2. Card: soft blue wash + gradient hairline border */
+.aii-card,.aii-card[data-generating="true"]{
+  position:relative;border:1px solid transparent;box-shadow:0 1px 3px #0253B60d;
+  background:
+    radial-gradient(120% 80% at 100% 0%,#E4EBFF 0%,#ffffff00 55%) padding-box,
+    linear-gradient(165deg,var(--ai-tint) 0%,#fff 60%) padding-box,
+    linear-gradient(135deg,var(--ai-light) 0%,var(--ai-soft) 45%,#E6EEF8 70%,var(--ai-light) 100%) border-box;
+}
+.aii-card[data-generating="true"]{box-shadow:0 0 0 3px #0253B610,0 1px 3px #0253B60d}
+.aii-card[data-generating="true"]::before{background:linear-gradient(90deg,var(--ai-soft) 0%,var(--ai-blue) 35%,#E6EEF8 50%,var(--ai-blue) 65%,var(--ai-soft) 100%);background-size:220% 100%}
+
+.aii-toggle input:checked{background:var(--ai-blue)}
+.aii-link{color:var(--ai-blue)}
+.aii-question{border-color:var(--ai-soft)}
+.aii-question:hover:not(:disabled){background:#EBF1F9;color:var(--ai-blue)}
+.aii-quick-actions .aii-quick-chip{border-color:var(--ai-soft)}
+.aii-quick-actions .aii-quick-chip:hover:not(:disabled){background:#EBF1F9;color:var(--ai-blue);border-color:var(--ai-light)}
+.aii-chip-arrow{color:var(--ai-blue)}
+
+/* Loading: blue status, dots, shimmer and cursor */
+.aii-live-status{color:var(--ai-blue)}
+.aii-live-dots i,.aii-progress-dot{background:var(--ai-blue)}
+.aii-skeleton i{background:linear-gradient(100deg,#E6EEF8 15%,#CCDDF0 45%,var(--ai-tint) 53%,#E6EEF8 80%);background-size:250% 100%}
+.aii-live-text.aii-streaming::after{background:var(--ai-blue)}
+
+/* 3. No pulsing logo/star while loading */
+.aii-live-spark{display:none}
+
+/* AI Insights footer: meta text and "View Details" on one row */
+.aii-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px}
+.aii-footer .aii-note{font-size:12px;color:#8b95a2;padding:0;border:0;min-width:0}
+.aii-footer .aii-link{align-self:auto;flex:none}
+
+/* Date field: calendar icon, hover/open states; Price History legend centered */
+/* Date field hover / open state */
+.date-control{cursor:pointer;transition:background-color .15s,box-shadow .15s}
+.date-control:hover{background:#F7F8FB;box-shadow:inset 0 0 0 1px #DCDFE6}
+.date-control:has(#dateRange[aria-expanded=true]){background:#fff;box-shadow:inset 0 0 0 1px #004BA8}
+.date-control:hover .date-icon,.date-control:hover #dateRange::after{color:#45464F}
+#dateRange:focus-visible{outline:2px solid #004BA8;outline-offset:-2px}
+/* Date field icon: bundled Event.svg, 20px, color follows text via mask */
+.date-icon{font-size:0;width:20px;height:20px;flex:none;background-color:#66666C;-webkit-mask:url(assets/icons/calendar.svg) center/contain no-repeat;mask:url(assets/icons/calendar.svg) center/contain no-repeat}
+.date-control:hover .date-icon{background-color:#45464F}
+/* Price History legend centered under the chart */
+.price-layout .seller-list{justify-content:center}
+
+/* always reserve the scrollbar gutter so switching Insights <-> Agent does not shift content */
+html{scrollbar-gutter:stable}
+/* Sign out turns orange on hover */
+#logout{transition:color .15s}
+#logout:hover,#logout:focus-visible{color:#004BA8}
+/* History opens as a drill-down page (back header + full-height list) instead of an inline box */
+.agent-view:has(.agent-history:not([hidden]))>:not(.agent-scroll),
+.agent-view:has(.agent-history:not([hidden])) .agent-scroll>:not(.agent-history){display:none!important}
+.agent-view:has(.agent-history:not([hidden])){padding-top:0}
+.agent-history{border:0;border-radius:0;padding:0;margin:0;gap:0;background:transparent}
+.agent-history>strong{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:6px;height:44px;margin:0 0 4px;
+  background:#fff;border-bottom:1px solid #EBEDF0;font-size:16px;font-weight:600;color:#45464F;cursor:pointer;user-select:none}
+.agent-history>strong::before{content:'';width:20px;height:20px;flex:none;background:#66666C;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M12.5 4.5 7 10l5.5 5.5' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/20px no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M12.5 4.5 7 10l5.5 5.5' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/20px no-repeat}
+.agent-history>strong:hover::before{background:#45464F}
+.agent-history>small{margin:32px 0;text-align:center;color:#8b95a2}
+.agent-history-item{display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:transparent;border-radius:6px;
+  padding:10px 8px;font-size:14px;color:#45464F;border-bottom:1px solid #F3F3F6}
+.agent-history-item:hover{background:#F7F8FB}
+.agent-history-item small{margin:0;color:#8b95a2;font-size:12px}
+.agent-history-item[aria-pressed=true]{background:#E5EDF6;color:#004BA8}
+/* Agent view restyled after Figma "Rule / 生成结果" (node 11028:55543). Styles only. */
+.agent-view{--ag-text:#1E203A;--ag-sub:#66666C;--ag-hint:#B2B2B8;--ag-line:#DEDFE3;--ag-blue:#0253B6;color:var(--ag-text)}
+
+/* Top bar: status left, History / New chat as 24px icon buttons */
+.agent-bar{gap:12px;padding:4px 0}
+.agent-state{color:var(--ag-sub)}
+.agent-bar .agent-secondary{background:transparent;color:var(--ag-sub);padding:4px 6px;border-radius:4px}
+.agent-bar .agent-secondary:hover:not(:disabled){background:#F3F3F6;color:var(--ag-text)}
+.agent-bar .agent-secondary:is(:nth-last-child(1),:nth-last-child(2)){width:28px;height:28px;min-width:0;padding:0;font-size:0!important;display:inline-flex;align-items:center;justify-content:center}
+.agent-bar .agent-secondary:is(:nth-last-child(1),:nth-last-child(2))::before{content:'';width:20px;height:20px;background:currentColor;-webkit-mask:var(--icon) center/18px no-repeat;mask:var(--icon) center/18px no-repeat}
+.agent-bar .agent-secondary:nth-last-child(2){--icon:url("assets/icons/history.svg")}
+.agent-bar .agent-secondary:nth-last-child(1){--icon:url("assets/icons/new-chat.svg")}
+.agent-bar .agent-secondary:disabled{opacity:.4}
+
+.agent-note{color:var(--ag-hint)}
+
+/* Conversation */
+.agent-log{gap:24px;padding:16px 8px 16px;color:var(--ag-text)}
+.agent-empty{color:var(--ag-hint)}
+.agent-user{align-self:flex-end;max-width:calc(100% - 24px);background:#F9F9F9;border-radius:6px;padding:12px;font-size:14px;line-height:20px;color:var(--ag-text)}
+.agent-user small{color:var(--ag-sub)}
+.agent-assistant{gap:16px}
+.agent-name{display:none}
+.agent-step-panel{background:transparent;padding:0;color:var(--ag-text);font-size:14px;line-height:20px}
+.agent-step-panel summary{list-style:none;display:inline-flex;align-items:center;gap:4px;font-weight:400}
+.agent-step-panel summary::-webkit-details-marker{display:none}
+.agent-step-panel summary::after{content:'';width:18px;height:18px;background:var(--ag-hint);transition:transform .15s;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M7 5l4 4-4 4' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M7 5l4 4-4 4' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat}
+.agent-step-panel[open] summary::after{transform:rotate(90deg)}
+.agent-steps{border-left:1px solid var(--ag-line);margin:8px 0 0 2px;padding:2px 0 2px 12px;color:var(--ag-sub)}
+.agent-answer{font-size:14px;line-height:22px;color:var(--ag-text)}
+.agent-answer th{background:#F9F9F9}.agent-answer td,.agent-answer th{border-color:var(--ag-line)}
+.agent-report-card,.agent-report-chart,.agent-question{border-color:var(--ag-line);border-radius:6px}
+
+/* Follow-up suggestions: outlined rows like the rule cards, no leading arrow */
+.agent-interaction.agent-suggestions{gap:12px;border:0;padding:0;background:transparent;box-shadow:none}
+.agent-suggestions>strong{font-size:14px;font-weight:400;color:var(--ag-sub)}
+.agent-suggestion{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--ag-line);border-radius:6px;padding:12px;font-size:14px;line-height:20px;color:var(--ag-text);font-weight:400}
+.agent-suggestion::before{content:none}
+.agent-suggestion:hover:not(:disabled){background:#F7F8FB;border-color:#C9CBD1;color:var(--ag-text)}
+
+/* Context strip at the top (under the toolbar); composer card at the bottom */
+.agent-view>.agent-note:not(:empty){order:0}
+.agent-view>.agent-context{background:#F1F4F9;border:0;border-radius:6px;padding:8px 12px;margin:0;font-size:13px;line-height:20px;font-weight:400;color:var(--ag-text);align-items:center}
+.agent-context span{font-weight:400}
+.agent-context input{margin:0;accent-color:var(--ag-blue)}
+.agent-view>.agent-form{order:9;position:relative;z-index:1;background:#fff;border:.5px solid var(--ag-line);border-radius:8px;box-shadow:0 1px 5px rgba(0,15,52,.05);padding:12px 16px;gap:8px;flex-direction:column}
+.agent-form textarea{border:0;padding:0;height:60px;font-size:14px;line-height:20px;color:var(--ag-text);caret-color:var(--ag-blue);background:transparent}
+.agent-form textarea:focus{outline:none}
+.agent-form textarea::placeholder{color:var(--ag-hint)}
+.agent-form:focus-within{border-color:#A6C3E5}
+.agent-form button[type=submit],.agent-form .agent-stop{width:30px;height:30px;min-width:0!important;padding:0;border-radius:50%;font-size:0!important;display:inline-flex;align-items:center;justify-content:center;
+  border:1px solid #FF9B73;background:linear-gradient(104deg,rgba(205,37,0,.12) 10%,rgba(0,114,227,.12) 93%);color:#001228}
+.agent-form button[type=submit]::before{content:'';width:16px;height:16px;background:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 13V3M3.5 7.5 8 3l4.5 4.5' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 13V3M3.5 7.5 8 3l4.5 4.5' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
+.agent-form .agent-stop::before{content:'';width:10px;height:10px;border-radius:2px;background:currentColor}
+.agent-form button[type=submit]:hover:not(:disabled),.agent-form .agent-stop:hover:not(:disabled){background:linear-gradient(104deg,rgba(205,37,0,.2) 10%,rgba(0,114,227,.2) 93%)}
+.agent-form button[type=submit]:disabled{opacity:.45;cursor:not-allowed}
+.agent-view>.agent-note:empty{display:none}
+
+/* Agent toolbar — conversation name on the left, tooltips on the two icons */
+.agent-bar{flex-wrap:nowrap}
+.agent-state{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.agent-state[data-kind=title]{font-size:14px!important;font-weight:500;color:#1E203A}
+
+/* compact, low-key product context — one line, 12px gray, no fill; full text on hover */
+.agent-view>.agent-context{background:transparent;padding:0 2px;border-radius:0;gap:6px;font-size:12px;line-height:18px;color:#66666C;min-width:0}
+.agent-context>span{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400}
+.agent-context input{width:14px;height:14px}
+.agent-context:hover{color:#45464F}
+
+/* Chat History list styled like the Figma side navigation (node 13063:17344, left column) */
+.agent-history{gap:4px}
+.agent-history>strong{height:40px;margin:0 0 8px;padding:0 2px;border-bottom:0;font-size:14px;font-weight:500;color:#1E203A}
+.agent-history>strong::before{background:#66666C}
+.agent-history-group{display:flex;align-items:center;height:34px;padding:0 10px;margin-top:20px;font-size:14px;line-height:18px;color:#66666C}
+.agent-history>strong+.agent-history-group{margin-top:0}
+.agent-history-item{flex-direction:row;align-items:center;height:34px;min-height:34px;padding:6px 10px;border:0;border-radius:6px;background:transparent;
+  font-size:14px;line-height:18px;font-weight:400;color:#1E203A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.agent-history-item small{display:none}
+.agent-history-item:hover{background:#F5F5F5}
+.agent-history-item[aria-pressed=true]{background:#F5F5F5;color:#1E203A}
+.agent-history>small{margin:24px 10px;text-align:left;color:#66666C;font-size:14px}
+
+/* read-only notice moves into an "i" icon tooltip at the end of the product context line */
+.agent-ctx-row{display:flex;align-items:center;gap:6px;min-width:0}
+.agent-ctx-row>.agent-context{flex:1 1 auto}
+.agent-view>.agent-note.agent-readonly{display:none}
+.agent-info{flex:none;width:18px;height:18px;min-width:0;padding:0;border:0;background:transparent;color:#B2B2B8;display:inline-flex;align-items:center;justify-content:center;border-radius:4px;font-size:0!important;cursor:help}
+.agent-info::before{content:'';width:16px;height:16px;background:currentColor;-webkit-mask:url("assets/icons/information.svg") center/16px no-repeat;mask:url("assets/icons/information.svg") center/16px no-repeat}
+.agent-info:hover,.agent-info:focus-visible{color:#66666C;background:transparent}
+
+/* divider under the Agent toolbar */
+.agent-bar{border-bottom:1px solid #EDEEF1;padding:4px 0 10px}
+
+/* suggestion cards — 12px on all sides, line-height tightened so the text box itself sits 12px from the border */
+.agent-suggestion{padding:12px;line-height:18px;min-height:0;height:auto}
+.agent-ctx-row>.agent-context{display:flex;align-items:center;background:transparent;border:0;padding:0 2px;margin:0;border-radius:0;gap:6px;font-size:12px;line-height:18px;font-weight:400;color:#66666C;min-width:0}
+.agent-ctx-row>.agent-context:hover{color:#45464F}
+
+/* send button is gray (#DEDFE3 circle, white arrow) while the input is empty */
+.agent-form button[type=submit],.agent-form .agent-stop{width:32px;height:32px}
+.agent-form:has(textarea:placeholder-shown) button[type=submit]{background:#DEDFE3;border-color:#DEDFE3;color:#fff;opacity:1;cursor:default}
+.agent-form:has(textarea:placeholder-shown) button[type=submit]:hover{background:#DEDFE3}
+
+/* long conversation names stay on one line with "…"; icons never shrink */
+.agent-bar>.agent-secondary{flex:none}
+
+/* product context row gets a light blue background to set it apart */
+.agent-ctx-row{background:#F2F6FB;border-radius:6px;padding:6px 8px}
+
+/* keep the per-message context, but as a quiet one-line tag (full text on hover via title) */
+.agent-user small{display:flex;align-items:center;gap:4px;margin-top:8px;font-size:12px;line-height:18px;color:#8B95A2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.agent-user small::before{content:'';display:inline-block;vertical-align:-3px;margin-right:4px;width:14px;height:14px;background:#B2B2B8;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='3' y='1.5' width='10' height='13' rx='1.5' fill='none' stroke='black' stroke-width='1.3'/%3E%3Cpath d='M5.5 5h5M5.5 8h5M5.5 11h3' stroke='black' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E") center/14px no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='3' y='1.5' width='10' height='13' rx='1.5' fill='none' stroke='black' stroke-width='1.3'/%3E%3Cpath d='M5.5 5h5M5.5 8h5M5.5 11h3' stroke='black' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E") center/14px no-repeat}
+
+/* send button uses the exported icons — gradient (typed) / gray (empty) */
+.agent-form button[type=submit]{border:0;background:url("assets/icons/send-active.svg") center/32px no-repeat}
+.agent-form button[type=submit]::before{content:none}
+.agent-form button[type=submit]:hover:not(:disabled){background:url("assets/icons/send-active.svg") center/32px no-repeat;filter:brightness(.97)}
+.agent-form:has(textarea:placeholder-shown) button[type=submit],
+.agent-form:has(textarea:placeholder-shown) button[type=submit]:hover{background:url("assets/icons/send-idle.svg") center/32px no-repeat;filter:none}
+
+/* suggestion card border 0.5px */
+.agent-suggestion{border-width:.5px}
+
+/* Analysis steps as a short vertical stepper — no background, one line per step */
+.agent-step-panel .agent-steps{background:transparent;border:0;border-radius:0;margin:8px 0 0;padding:0}
+.agent-step{position:relative;display:flex;flex-direction:column;padding:0 0 10px 22px}
+.agent-step:last-child{padding-bottom:0}
+.agent-step strong{font-size:13px;line-height:18px;font-weight:400;color:#1E203A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.agent-step small{margin:0!important;font-size:12px;line-height:18px;color:#8B95A2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.agent-step small:empty,.agent-step small[data-plain]{display:none}
+.agent-step::before{content:'';position:absolute;left:3px;top:3px;width:12px;height:12px;border-radius:50%;box-sizing:border-box;border:1.5px solid #B2B2B8;background:#fff}
+.agent-step:not(:last-child)::after{content:'';position:absolute;left:8.5px;top:17px;bottom:1px;width:1px;background:#DEDFE3}
+.agent-step[data-state=done]::before{border:0;background:#0253B6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3.3 6.2l1.8 1.8 3.6-3.8' fill='none' stroke='white' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat}
+.agent-step[data-state=run]::before{border-color:#0253B6;animation:agent-step-pulse 1.2s ease-in-out infinite}
+.agent-step[data-state=fail]::before{border:0;background:#B80A00 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 3.3v3.2M6 8.4v.1' stroke='white' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E") center/12px no-repeat}
+.agent-step[data-state=done] strong{color:#66666C}
+@keyframes agent-step-pulse{0%,100%{box-shadow:0 0 0 0 #0253B633}50%{box-shadow:0 0 0 4px #0253B61a}}
+
+/* done steps use an outlined check icon (stroke circle + check), not a filled dot */
+.agent-step[data-state=done]::before{border:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Ccircle cx='6' cy='6' r='5.25' fill='white' stroke='%230253B6' stroke-width='1.2'/%3E%3Cpath d='M3.6 6.1l1.6 1.6 3.2-3.3' fill='none' stroke='%230253B6' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat}
+
+/* no version footer on the Agent screen (Insights keeps it) */
+body.agent-mode>footer#version{display:none}
+
+/* empty state per Figma "Welcome page" (node 10140:43100) — welcome on top, recommended prompts at the bottom */
+.agent-log:has(.agent-welcome){height:100%;padding:0}
+.agent-welcome{display:flex;flex-direction:column;justify-content:space-between;gap:16px;height:100%;box-sizing:border-box;padding:24px 4px 4px}
+.agent-welcome-head h2{margin:0 0 6px;font-size:22px;line-height:1.3;font-weight:700;color:#1E203A}
+.agent-welcome-head p{margin:0;font-size:14px;line-height:20px;color:#1E203A}
+.agent-ideas{display:flex;flex-direction:column;gap:2px}
+.agent-ideas>strong{font-size:14px;line-height:24px;font-weight:500;color:#1E203A;margin-bottom:2px}
+.agent-idea{display:flex;align-items:center;gap:8px;width:100%;padding:8px;border:0;border-radius:6px;background:transparent;text-align:left;font-size:14px!important;line-height:20px;font-weight:400;color:#1E203A}
+.agent-idea:hover:not(:disabled){background:#F5F5F5}
+.agent-idea::before{content:none}
+.agent-welcome{margin:0;text-align:left;color:#1E203A}
+
+/* input card gets a blue #0253B6 border while focused (clicked into), no halo */
+.agent-view>.agent-form:focus-within{border:1px solid #0253B6;box-shadow:0 1px 5px rgba(0,15,52,.05)}
+
+/* Stop button (while the answer is generating) uses the in-progress icon */
+.agent-form .agent-stop{width:32px;height:32px;border:0;background:url("assets/icons/stop-active.svg") center/32px no-repeat}
+.agent-form .agent-stop::before{content:none}
+.agent-form .agent-stop:hover:not(:disabled){background:url("assets/icons/stop-active.svg") center/32px no-repeat;filter:brightness(.97)}
+
+/* Agent answer typography per the Agent Markdown spec (Figma 5199:130949 / example 5199:130383).
+   Markdown "#".."####" render as h3..h6 here, mapped to spec H1..H4. */
+.agent-answer{font-size:14px;line-height:24px;color:#1E203A}
+.agent-answer h3,.agent-answer h4,.agent-answer h5,.agent-answer h6{color:#1E203A;margin:20px 0 8px}
+.agent-answer>:first-child{margin-top:0}
+.agent-answer h3{font-size:20px;line-height:30px;font-weight:700}
+.agent-answer h4{font-size:18px;line-height:27px;font-weight:600}
+.agent-answer h5{font-size:16px;line-height:24px;font-weight:600}
+.agent-answer h6{font-size:14px;line-height:24px;font-weight:600}
+/* paragraphs: 8px apart; inside a paragraph the line height does the work */
+.agent-answer p{margin:0 0 8px}
+.agent-answer strong{font-weight:600;color:#1E203A}
+/* lists: top level 16px indent with solid dots, nested 28px with hollow dots; ordered numbers + 8px gap */
+.agent-answer ul,.agent-answer ol{margin:0 0 8px;padding-left:16px}
+.agent-answer ul ul,.agent-answer ol ul{padding-left:28px;list-style:circle}
+.agent-answer li{margin:0;padding-left:0}
+.agent-answer ol>li{padding-left:8px}
+.agent-answer ul>li::marker{color:#1E203A}
+/* divider: 1px #EDEEF1, 20px above/below */
+.agent-answer hr{border:0;border-top:1px solid #EDEEF1;margin:20px 0}
+/* text-to-box spacing 16px; code 14/18 */
+.agent-answer pre,.agent-table-wrap{margin:16px 0}
+.agent-answer pre{font-size:14px;line-height:18px;background:#fff;border:1px solid #EDEEF1;border-radius:6px;padding:12px}
+.agent-answer code{font-size:13px;background:#F3F3F6;border-radius:4px;padding:0 4px}
+.agent-answer pre code{background:transparent;padding:0;font-size:14px}
+/* tables: header #1E203A, cells #66666C, row lines only, max height 400px then scroll */
+.agent-table-wrap{border:1px solid #EDEEF1;border-radius:6px;max-height:400px;overflow:auto}
+.agent-answer table{font-size:13px;line-height:20px}
+.agent-answer th,.agent-answer td{border:0;border-bottom:1px solid #EDEEF1;padding:8px 12px}
+.agent-answer tr:last-child td{border-bottom:0}
+.agent-answer th{background:#fff;color:#1E203A;font-weight:600;position:sticky;top:0}
+.agent-answer td{color:#66666C}
+
+/* all scrollbars thin, no track background, soft gray thumb */
+*{scrollbar-width:thin;scrollbar-color:rgba(30,32,58,.18) transparent}
+*:hover{scrollbar-color:rgba(30,32,58,.32) transparent}
+
+/* No product detected empty state; prompt alignment */
+/* no-ASIN empty state with illustration, centered; toolbar icons hidden while there is no product */
+#workspace:has(#status.piq-empty) .product-toolbar{display:none}
+#status.piq-empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:56px 24px 40px;margin:12px 0;background:#fff;border-radius:6px}
+#status.piq-empty::before{content:'';width:100px;height:100px;margin-bottom:12px;background:url("assets/icons/empty-product.svg") center/100px no-repeat}
+#status.piq-empty strong{font-size:16px;line-height:24px;font-weight:600;color:#1E203A}
+#status.piq-empty span{font-size:14px;line-height:20px;color:#66666C;max-width:260px}
+/* prompt text left-aligns with "Some ideas"; the hover background extends 8px outward */
+.agent-idea{margin:0 -8px;width:calc(100% + 16px)}
+
+/* Date picker: month / year drill-in */
+#calendar .calendar-nav{display:flex;align-items:center;gap:6px}
+#calendar .calendar-title{flex:1;display:flex;justify-content:center;gap:4px}
+#calendar .calendar-title button{flex:none;width:auto;min-width:0;padding:4px 8px;border:0;border-radius:4px;background:transparent;color:#1E203A;font-size:14px;font-weight:600;cursor:pointer}
+#calendar .calendar-title button:hover,#calendar .calendar-title button[aria-pressed=true]{background:#F5F5F5;color:#0253B6}
+#calendar .calendar-title button::after{content:'';display:inline-block;margin-left:4px;border:4px solid transparent;border-top-color:currentColor;transform:translateY(2px);opacity:.6}
+#calendar .calendar-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:8px 0 4px}
+#calendar .calendar-pick button{height:36px;border:0;border-radius:6px;background:transparent;color:#1E203A;font-size:13px;cursor:pointer}
+#calendar .calendar-pick button:hover:not(:disabled){background:#F5F5F5}
+#calendar .calendar-pick button.current{background:#0253B6;color:#fff;font-weight:600}
+#calendar .calendar-pick button:disabled{color:#C4C6CF;cursor:not-allowed}
+
+/* Date field: start / end segments; year/month picker uses the orange states */
+#dateRange .date-seg{display:inline-block;padding:2px 6px;margin:-2px 0;border-radius:4px;cursor:pointer;transition:background-color .15s,color .15s}
+#dateRange .date-seg:hover{background:#F5F5F5}
+#dateRange .date-seg.active{background:#D5E1F1;color:#004BA8}
+#dateRange .date-sep{display:inline-block;margin:0 4px;color:#8b95a2;font-weight:400}
+/* year/month picker hover and selected states use the same orange as the day grid */
+#calendar .calendar-title button:hover,#calendar .calendar-title button[aria-pressed=true]{background:#D5E1F1;color:#004BA8}
+#calendar .calendar-pick button:hover:not(:disabled){background:#D5E1F1;color:#004BA8}
+#calendar .calendar-pick button.current{background:#D5E1F1;color:#004BA8;font-weight:600}
+
+/* Quieter comparison range line */
+#dashboard #compareRange:not([hidden]){font-size:11px;line-height:16px;color:#9A9CA6;padding:0 12px 8px;margin-top:-2px}
+
+/* Section hierarchy (12/14/16/18/20 scale): page title, section titles, labels; time area */
+/* Page title: product */
+#context .asin-line{font-size:18px;line-height:26px;font-weight:600;color:#1E203A}
+/* Section titles: same size and weight everywhere */
+.aii-header>strong,#dashboard .group h2,#dashboard .performance-shell h2,#priceModule h2{font-size:16px;line-height:24px;font-weight:600}
+#dashboard .group h2,#dashboard .performance-shell h2,#priceModule h2{color:#1E203A}
+/* In-section labels */
+.comparison-control>span,#modeNote{font-size:12px;line-height:18px;font-weight:400;color:#66666C}
+/* Time area: selected range and comparison range share one size; color tells them apart */
+#dateRange .date-seg{font-size:14px;line-height:20px;font-weight:600;color:#1E203A}
+#dateRange .date-seg.active{color:#004BA8}
+#dateRange .date-sep{font-size:14px}
+#dashboard #compareRange:not([hidden]){font-size:14px;line-height:20px;font-weight:400;color:#66666C;padding:0 12px 10px;margin-top:0}
+#realTimeTab,#historyTab{font-size:14px}
+
+/* Type scale 12/14/16/18/20; 12px card margins and gaps; 16px between modules inside a card */
+/* every Insight text on the 12/14/16/18/20 scale */
+:root{font-size:14px}
+label,button{font-size:14px}
+.selected-metric strong{font-size:20px;letter-spacing:-.4px}
+.aii-content,.aii-live-text,.aii-ask,.aii-live-status,.aii-stage-text{font-size:14px}
+#calendar .calendar-pick button,#calendar .calendar-grid button{font-size:14px}
+#calendar .calendar-grid small{font-size:12px}
+#status,.product-top strong{font-size:14px}
+@media(max-width:340px){.selected-metric strong{font-size:16px}}
+
+/* 12px outer margin and 12px between cards */
+#workspace .product-toolbar{margin-bottom:12px}
+.aii-card,.performance-shell,#priceModule{margin:12px 0 0!important}
+#priceModule{margin-bottom:12px!important}
+
+/* inside the performance card, 16px between modules (tabs / KPIs / trend / metric list), tight spacing within a module */
+.performance-shell #metricsPanel{margin-top:16px;padding-top:0}
+.performance-shell #modeNote{margin:0 0 4px}
+.performance-shell #selectedMetrics{padding:0}
+.performance-shell .performance-region{margin-top:16px;padding-top:16px}
+.performance-shell .performance-region .section-heading+*{margin-top:8px}
+.performance-shell #cards{margin-top:16px;padding:16px 0 0}
+.performance-shell #cards .metric-card{padding-left:4px;padding-right:4px}
+#priceModule>.section-heading+*,#priceModule #priceChart{margin-top:16px}
+
+/* Date range picker per Pacvue Design System DatePicker */
+/* date range picker per Pacvue Design System DatePicker */
+/* Field: 36px input box, #DEDFE3 border, radius 4, calendar icon on the right */
+#dashboard .date-control{padding:12px 12px 0;min-height:0;border-bottom:0;background:#fff;box-shadow:none!important;cursor:default}
+#dashboard .date-control:hover{background:#fff}
+#dateRange{position:relative;flex:1;height:36px;padding:0 40px 0 6px;border:1px solid #DEDFE3;border-radius:4px;background:#fff;text-align:left;font-size:14px;line-height:20px;font-weight:400;color:#1E203A;transition:border-color .15s}
+#dateRange:hover{border-color:#004BA8}
+#dateRange[aria-expanded=true]{border-color:#004BA8}
+#dateRange::after{content:none!important}
+#dashboard .date-control .date-icon{position:absolute;right:24px;top:20px;width:20px;height:20px;pointer-events:none;z-index:2;background-color:#66666C}
+#dateRange .date-seg{font-size:14px;line-height:20px;font-weight:400;color:#1E203A;padding:2px 6px}
+#dateRange .date-seg:hover{background:#F5F5F5}
+#dateRange .date-seg.active{background:#D6E2F1;color:#004BA8}
+#dateRange .date-sep{font-size:14px;margin:0 2px;color:#66666C}
+/* Panel */
+#calendar{top:calc(100% + 4px);left:12px;width:calc(100% - 24px);padding:12px 12px 0;border:1px solid #EDEEF1;border-radius:6px;box-shadow:0 10px 10px rgba(0,0,0,.08)}
+#calendar .calendar-nav{margin-bottom:8px}
+#calendar .calendar-nav>button{width:28px;height:28px;padding:0;border:0;border-radius:4px;background:transparent;color:#6E6B7B;font-size:18px;line-height:28px}
+#calendar .calendar-nav>button:hover{background:#F5F5F5}
+#calendar .calendar-title button{padding:2px 6px;font-size:14px;line-height:23px;color:#6E6B7B;font-weight:400}
+#calendar .calendar-title button:first-child{color:#5E5873;font-weight:500}
+#calendar .calendar-title button:hover,#calendar .calendar-title button[aria-pressed=true]{background:#D6E2F1;color:#004BA8}
+/* Day grid: 36px circles, band between start and end */
+#calendar .calendar-grid{gap:4px 0}
+#calendar .calendar-grid small{font-size:12px;line-height:18px;color:#6E6B7B;padding-bottom:4px}
+#calendar .calendar-grid button,#calendar .calendar-grid .dp-out{position:relative;isolation:isolate;height:36px;padding:0;border:0;border-radius:0;background:transparent;color:#6E6B7B;font-size:14px;line-height:36px;font-weight:400;text-align:center}
+#calendar .calendar-grid .dp-out{color:#B9B9C3}
+#calendar .calendar-grid button::before{content:'';position:absolute;top:0;bottom:0;left:50%;width:36px;margin-left:-18px;border-radius:18px;z-index:-1}
+#calendar .calendar-grid button:hover:not(:disabled)::before{background:#D6E2F1}
+#calendar .calendar-grid button:hover:not(:disabled){color:#004BA8}
+#calendar .calendar-grid button:disabled{color:#B9B9C3;cursor:not-allowed}
+#calendar .calendar-grid button.dp-mid{background:#D6E2F1}
+#calendar .calendar-grid button.dp-start{background:linear-gradient(90deg,transparent 50%,#D6E2F1 50%)}
+#calendar .calendar-grid button.dp-end{background:linear-gradient(90deg,#D6E2F1 50%,transparent 50%)}
+#calendar .calendar-grid button.dp-start.dp-end{background:transparent}
+#calendar .calendar-grid button.dp-start,#calendar .calendar-grid button.dp-end,#calendar .calendar-grid button.dp-draft{color:#fff!important}
+#calendar .calendar-grid button.dp-start::before,#calendar .calendar-grid button.dp-end::before,#calendar .calendar-grid button.dp-draft::before{background:#004BA8!important}
+#calendar .calendar-grid button.dp-today:not(.dp-start):not(.dp-end):not(.dp-draft)::before{box-shadow:inset 0 0 0 1px #004BA8}
+#calendar>small{display:none}
+/* Footer: divider + orange text shortcuts */
+#calendar .calendar-quick{margin:12px -12px 0;padding:0 4px;border-top:1px solid #EDEEF1;gap:0;justify-content:space-around}
+#calendar .calendar-quick button{flex:none;width:auto;background:transparent;border:0;padding:10px 8px;font-size:14px;line-height:20px;font-weight:500;color:#004BA8}
+#calendar .calendar-quick button:hover{color:#004BA8;background:transparent;text-decoration:underline}
+/* Month / year panels: selected is a filled orange pill */
+#calendar .calendar-pick{gap:12px 0;padding:8px 0 12px}
+#calendar .calendar-pick button{height:32px;width:56px;justify-self:center;border-radius:16px;font-size:14px;color:#6E6B7B;font-weight:400}
+#calendar .calendar-pick button:hover:not(:disabled){background:#D6E2F1;color:#004BA8}
+#calendar .calendar-pick button.current{background:#004BA8;color:#fff;font-weight:400}
+#calendar .calendar-pick button:disabled{color:#B9B9C3}
+#calendar:focus,#calendar:focus-visible{outline:none}
+
+/* Date Range label in the date field; product title row 16px above/below, title 16px */
+#dateRange{display:flex;align-items:center;padding-left:12px}
+#dateRange::before{content:'Date Range';flex:none;font-size:14px;line-height:20px;font-weight:500;color:#1E203A;padding-right:12px;margin-right:6px;border-right:1px solid #DEDFE3;height:16px;line-height:16px}
+#workspace .product-toolbar{padding:10px 0;margin:-6px 0 0}
+#workspace .product-toolbar #context{line-height:0}
+#context .asin-line{font-size:16px;line-height:24px}
+
+/* Header: account on the left, Sign out at the right end; hidden while signed out */
+header .header-account{margin-left:0;max-width:none;flex:1;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left}
+header:has(#headerAccount[hidden]){display:none}
+
+/* Login page per Figma MPG 626:4995 (Pacvue logo only, theme-blue button, 24px side margins) */
+body:has(#login:not([hidden])){min-height:100vh;display:flex;flex-direction:column}
+body:has(#login:not([hidden])) main{flex:1 1 auto;overflow:auto;padding:0;display:flex;flex-direction:column}
+body:has(#login:not([hidden])) footer{border-top:0}
+#login:not([hidden]){display:flex;flex-direction:column;justify-content:center;width:100%;margin:0;padding:24px 24px 80px;flex:1 0 auto}
+#login .login-logo{display:block;width:144px;height:25px;margin:0 auto 64px}
+#login form{margin:0}
+#login label{margin:0 0 24px;font-size:14px;line-height:20px;font-weight:400;color:#45464F}
+#login input,#login select{height:44px;margin-top:4px;padding:0 12px;border:1px solid #DEDFE3;border-radius:6px;font-size:14px;line-height:20px;color:#1E203A;font-weight:400;background-color:#fff}
+#login input::placeholder{color:#B2B2B8}
+#login select{appearance:none;padding-right:36px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%23B2B2B8' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 12px center/16px no-repeat}
+#login input:hover,#login select:hover{border-color:#B2B2B8}
+#login input:focus,#login select:focus{outline:none;border-color:#004BA8}
+#login button[type=submit]{height:40px;margin-top:22px;padding:0 20px;border-radius:6px;font-size:14px;line-height:20px;font-weight:500;background:#004BA8;color:#fff}
+#login button[type=submit]:hover{background:#003D8A}
+#login button.secondary{height:40px;margin-top:12px;border-radius:6px;font-size:14px;font-weight:500;background:#fff;color:#45464F;border:1px solid #DEDFE3}
+#login button.secondary:hover{border-color:#B2B2B8}
+#login .pw-wrap{position:relative;display:block}
+#login .pw-wrap input{padding-right:44px}
+#login .pw-eye,#login .pw-eye:not(.secondary):hover{position:absolute;right:12px;top:calc(50% + 2px);transform:translateY(-50%);width:20px;height:20px;padding:0;border:0;border-radius:4px;background:url(assets/icons/eye.svg) center/20px no-repeat!important}
+#login .pw-eye[aria-pressed=true]{filter:brightness(.6)}
+#loginError{margin:16px 0 0;font-size:12px;text-align:center}
+#loginError:empty{display:none}
+
+/* Selected metric summary: names in body color, values in title color (series colors stay on the chart) */
+#selectedMetrics .selected-metric>span{color:#45464F!important}
+#selectedMetrics .selected-metric strong{color:#1E203A!important}
+
+/* Metric names: no reserved second line; numbers stay bottom-aligned when a name wraps */
+#selectedMetrics{min-height:0}
+#selectedMetrics .selected-metric{display:flex;flex-direction:column}
+#selectedMetrics .selected-metric>span{min-height:0;flex:1 0 auto;margin-bottom:4px}
+
+/* Series-colored dots: chart tooltip lines (hollow for comparison) and metric names */
+.chart-tooltip small{display:flex;align-items:center;gap:6px}
+.chart-tooltip .tip-dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--dot);box-sizing:border-box}
+.chart-tooltip .tip-dot.hollow{background:transparent;border:1.5px solid var(--dot)}
+#selectedMetrics .selected-metric{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:1fr auto auto;column-gap:6px}
+#selectedMetrics .selected-metric::before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor;margin-top:4px}
+#selectedMetrics .selected-metric>span{grid-column:2;grid-row:1}
+#selectedMetrics .selected-metric>strong,#selectedMetrics .selected-metric>small{grid-column:1/-1}
+
+/* Performance card: drop the "Hourly records" note (H/D/W/M already shows it); metric names regular weight */
+#modeNote{display:none!important}
+#selectedMetrics .selected-metric>span{font-weight:400}
+
+/* AI Insights: plain white card like the others, title in title color */
+.aii-card{background:#fff!important;border-color:transparent!important;box-shadow:none!important}
+.aii-header>strong{color:#1E203A!important}
+
+/* Price legend: names in body color (dot keeps the seller color); hidden sellers greyed */
+.seller-legend{color:#B2B2B8}
+.seller-legend.active{color:#45464F}
+
+/* Selected metric card: lighter, tint only (no colored border), 2px radius */
+#cards .metric-card{border-radius:2px!important}
+#cards .metric-card[aria-pressed=true]{border-color:transparent!important;background:color-mix(in srgb,var(--metric-color) 6%,white)!important}
+
+/* AI Insights: 16px top/bottom padding, regular-weight View Details, grey loading skeleton */
+.aii-card{padding-top:16px!important;padding-bottom:16px!important}
+.aii-link{font-weight:400!important}
+.aii-skeleton i{background:linear-gradient(100deg,#EDEEF1 15%,#E2E3E8 45%,#F5F5F7 53%,#EDEEF1 80%)!important;background-size:250% 100%!important}
+
+/* Agent answer lists: 8px between items so wrapped items stay distinct */
+.agent-answer li+li{margin-top:8px}
+
+/* Follow-up suggestions only on the latest answer: hide them once they are no longer usable */
+.agent-suggestions:has(.agent-suggestion:disabled){display:none}
+
+/* Module tabs: underline as wide as the label, each tab centered in its half */
+.agent-nav{display:grid!important;grid-template-columns:1fr 1fr;justify-items:center}
+.agent-nav button{width:auto!important;padding-inline:0!important}
+
+.aii-card{padding-bottom:12px!important}
+
+/* Hint tooltips from title attributes: dark style, one-line hints without a bold heading, flip above near the bottom */
+.piq-tooltip strong{font-size:12px}
+.piq-tooltip.piq-plain strong{display:none}
+.piq-tooltip.piq-plain span{color:#fff}
+.piq-tooltip.piq-above::before{top:auto;bottom:-5px}
+
+/* AI Insights quick row label: regular weight */
+.aii-ask{font-weight:400!important}
+
+/* Selected metric summary: 11px names, numbers aligned with the name text (not the dot) */
+#selectedMetrics .selected-metric::before{width:6px;height:6px;margin-top:5px}
+#selectedMetrics .selected-metric:last-child{padding-right:0} /* lets long names wrap to two lines at most */
+#selectedMetrics .selected-metric>strong,#selectedMetrics .selected-metric>small{grid-column:2!important}
+
+/* H/D/W/M and None/YoY/PoP: Design System outlined button group (Tab 1318:13194), theme blue for selected */
+.grain-tabs{gap:0!important;padding:0!important;background:transparent!important;border-radius:0!important}
+.grain-tabs button{position:relative;width:auto!important;min-width:0!important;height:24px;padding:0 8px!important;margin-left:-1px;border:1px solid #DEDFE3!important;border-radius:0!important;background:#fff!important;color:#82858B!important;font-size:12px!important;line-height:16px!important;font-weight:500!important;box-shadow:none!important}
+.grain-tabs button:first-child{margin-left:0;border-radius:4px 0 0 4px!important}
+.grain-tabs button:last-child{border-radius:0 4px 4px 0!important}
+.grain-tabs button:hover:not(:disabled){color:#004BA8!important;z-index:1}
+.grain-tabs button[aria-pressed=true]{z-index:2;border-color:#004BA8!important;background:color-mix(in srgb,#004BA8 5%,white)!important;color:#004BA8!important}
+.grain-tabs button:disabled{background:#F9F9FA!important;color:#B2B2B8!important;opacity:1!important}
+
+/* Real Time / History: same outlined button group as H/D/W/M, larger (32px, 14px) */
+.performance-shell .tabs{gap:0!important;padding:0!important;background:transparent!important;border-radius:0!important}
+.performance-shell .tabs button{position:relative;flex:1;height:32px;padding:0 12px!important;margin-left:-1px;border:1px solid #DEDFE3!important;border-radius:0!important;background:#fff!important;color:#82858B!important;font-size:14px!important;line-height:20px!important;font-weight:500!important;box-shadow:none!important}
+.performance-shell .tabs button:first-child{margin-left:0;border-radius:4px 0 0 4px!important}
+.performance-shell .tabs button:last-child{border-radius:0 4px 4px 0!important}
+.performance-shell .tabs button:hover{color:#004BA8!important;z-index:1}
+.performance-shell .tabs button[aria-selected=true]{z-index:2;border-color:#004BA8!important;background:color-mix(in srgb,#004BA8 5%,white)!important;color:#004BA8!important}
+
+/* Ask AI chip arrow: light grey */
+.aii-chip-arrow{color:#B2B2B8!important}
+/* Ask AI chip arrow: long-arrow-right icon, tinted with the text color */
+.aii-chip-arrow{width:14px;height:14px;font-size:0!important;flex:none;background:currentColor;-webkit-mask:url(assets/icons/arrow-right.svg) center/14px 14px no-repeat;mask:url(assets/icons/arrow-right.svg) center/14px 14px no-repeat}
+/* Ask AI chip hover: theme-blue border */
+.aii-quick-actions .aii-quick-chip:hover:not(:disabled){border-color:#004BA8!important}
+
+/* Product context bar: sits on top of the input box ("Sharing “…”" with a checkbox); grey text when not shared */
+.agent-view>.agent-ctx-row{order:8;position:relative;background:#F1F4F9;border-radius:8px 8px 0 0;padding:8px 12px 18px;margin:0 0 -18px;gap:8px}
+.agent-ctx-row>.agent-context{position:relative;gap:6px!important;font-size:14px!important;line-height:20px!important;color:#1E203A!important;padding:0!important;cursor:pointer}
+.agent-ctx-row>.agent-context>input{width:14px;height:14px;margin:0;flex:none;accent-color:#004BA8;cursor:pointer}
+.agent-ctx-row:has(input:not(:checked))>.agent-context{color:#B2B2B8!important}
+.agent-ctx-row:has(input:not(:checked))>.agent-context:hover{color:#66666C!important}
+.agent-info{width:20px;height:20px;cursor:default}
+.agent-info::before{width:20px;height:20px;-webkit-mask-size:20px;mask-size:20px}
+
+/* Suggested follow-up questions: hug the text, 10px top/bottom, 8px apart, light grey hover */
+.agent-interaction.agent-suggestions{gap:8px}
+.agent-suggestions>strong{margin-bottom:4px}
+.agent-suggestions>.agent-suggestion{align-self:flex-start;width:auto;max-width:100%;padding:10px 12px}
+.agent-suggestions>.agent-suggestion:hover:not(:disabled){background:#F5F5F5}
+
+/* Performance Trend title → chart: 16px to the top of the axis labels */
+.performance-region #performanceChart{margin-top:14px}
+
+/* Ask AI label: secondary text color, same as "Compare to" */
+.aii-ask{color:#66666C}
+
+/* Ask AI buttons: 14px text, 8px apart */
+.aii-quick-actions .aii-quick-chip{font-size:14px;line-height:20px}
+.aii-quick-actions{gap:8px}
+
+/* Thinking process (thinking.js): header line + collapsible step timeline */
+.think{display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-width:0}
+.agent-view .think-head{display:inline-flex;align-items:center;gap:2px;width:auto;min-width:0;padding:0;border:0;border-radius:0;background:none;color:#1E203A;font-size:12px;line-height:18px;font-weight:400;text-align:left;cursor:pointer}
+.think-head:hover:not(:disabled){background:none;color:#1E203A}
+.think-head:disabled{cursor:default;opacity:1}
+.think[data-state=run] .think-title{background:linear-gradient(90deg,#66666C 0%,#66666C 30%,rgba(102,102,108,.2) 50%,#66666C 70%,#66666C 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:think-shimmer 1.8s linear infinite}
+@keyframes think-shimmer{from{background-position:100% 0}to{background-position:-100% 0}}
+.think-chev{flex:none;width:14px;height:14px;background:url("assets/icons/thinking/chevron.svg") center/14px no-repeat;transform:rotate(180deg);transition:transform .15s}
+.think[data-open=true] .think-chev{transform:rotate(-90deg)}
+.think-head:disabled .think-chev{display:none}
+.think-body{width:100%;min-width:0}
+.think:not([data-state=run]):not([data-open=true]) .think-body{display:none}
+.think-list{display:flex;flex-direction:column;gap:2px}
+.think-step{display:flex;gap:5px;align-items:stretch;min-width:0}
+.think-icon{flex:none;width:18px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:1px 0 8px}
+.think-icon::before{content:'';flex:none;width:18px;height:18px;background:var(--think-icon) center/18px no-repeat}
+.think-icon::after{content:'';flex:1;width:1px;background:#DEDFE3}
+.think-step[data-type=understanding]{--think-icon:url("assets/icons/thinking/understanding.svg")}
+.think-step[data-type=collecting]{--think-icon:url("assets/icons/thinking/collecting.svg")}
+.think-step[data-type=analysis]{--think-icon:url("assets/icons/thinking/analysis.svg")}
+.think-step[data-type=clarifying]{--think-icon:url("assets/icons/thinking/clarifying.svg")}
+.think-step[data-type=generating]{--think-icon:url("assets/icons/thinking/generating.svg")}
+.think-step[data-type=done]{--think-icon:url("assets/icons/thinking/done.svg")}
+.think-end .think-icon{padding:0}
+.think-end .think-icon::after{content:none}
+.think-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px;padding-bottom:22px}
+.think-end .think-main{padding-bottom:0}
+.think-main>strong{font-size:12px;line-height:18px;font-weight:400;color:#1E203A;overflow-wrap:anywhere}
+.think-detail{display:flex;flex-direction:column;gap:12px;font-size:12px;line-height:18px;color:#66666C;overflow-wrap:anywhere}
+.think-detail p{margin:0}
+.think-detail:empty{display:none}
+/* Collapsed while thinking: only the current step's text streams under the header */
+.think[data-state=run]:not([data-open=true]) .think-step:not(:last-child){display:none}
+.think[data-state=run]:not([data-open=true]) .think-icon,.think[data-state=run]:not([data-open=true]) .think-main>strong{display:none}
+.think[data-state=run]:not([data-open=true]) .think-main{padding-bottom:0}
+.think[data-state=run]:not([data-open=true]) .think-detail{font-size:12px;color:#66666C}
+.think-step:last-child .think-main{padding-bottom:0}
+.think-step:last-child .think-icon{padding-bottom:0}
+.think-step:last-child .think-icon::after{visibility:hidden}
+.think-dots{display:none;gap:3px;padding:8px 0 0 2px}
+/* Intro: only the dots show for the first 1.5s, then the header and steps replace them */
+.think[data-intro] .think-dots{display:flex;padding:0}
+.think[data-intro] .think-head,.think[data-intro] .think-list,.think[data-intro] .think-retry{display:none}
+.think[data-intro] .think-body{display:block}
+/* Each dot turns blue → orange → blue in turn and grows slightly */
+.think-dots i{width:5px;height:5px;border-radius:50%;background:#348FF5;animation:think-dot 1.7s ease-in-out infinite}
+.think-dots i:nth-child(2){animation-delay:.13s}
+.think-dots i:nth-child(3){animation-delay:.26s}
+@keyframes think-dot{0%,47%{background:#348FF5;transform:scale(1)}57%,71%{background:#EF875B;transform:scale(1.2)}79%,100%{background:#348FF5;transform:scale(1)}}
+.agent-view .think-retry{flex:none;width:20px;height:20px;min-width:0;padding:0;border:0;border-radius:4px;background:url("assets/icons/thinking/retry.svg") center/20px no-repeat;cursor:pointer}
+.think-retry:hover:not(:disabled){background:#F5F5F5 url("assets/icons/thinking/retry.svg") center/20px no-repeat}
+.think-retry[hidden]{display:none}
+/* Running step: animated line-drawing icon replaces the static one */
+.think-step[data-type=reasoning]{--think-icon:url("assets/icons/thinking/reasoning.svg")}
+.think-anim{display:none;flex:none;width:18px;height:18px;order:-1}
+.think[data-state=run] .think-step[data-status=run] .think-anim{display:block}
+.think[data-state=run] .think-step[data-status=run] .think-icon::before{display:none}
+.think-anim path{fill:none;stroke:#1E203A;stroke-width:1.35px;stroke-linecap:round;stroke-linejoin:round;animation:think-draw 1.8s infinite cubic-bezier(.2,.85,.2,1)}
+.think-anim path.reverse{animation-name:think-draw-reverse}
+@keyframes think-draw{0%{stroke-dashoffset:var(--L);opacity:0}.4%{stroke-dashoffset:var(--L);opacity:1}60%,75%{stroke-dashoffset:0;opacity:1}80%,100%{stroke-dashoffset:calc(-1*var(--L));opacity:0}}
+@keyframes think-draw-reverse{0%{stroke-dashoffset:calc(-1*var(--L));opacity:0}.4%{stroke-dashoffset:calc(-1*var(--L));opacity:1}60%,75%{stroke-dashoffset:0;opacity:1}80%,100%{stroke-dashoffset:var(--L);opacity:0}}
+@media (prefers-reduced-motion:reduce){.think-anim path{animation:none;stroke-dashoffset:0!important;opacity:1}}
+/* Copy button under the latest answer */
+/* 24px box, 20px grey icon, #F9F9F9 hover; icon sits 24px below the answer's last line (16px row gap + 6px + 2px inset) */
+.agent-view .agent-copy{display:flex;align-items:center;justify-content:center;align-self:flex-start;width:24px;height:24px;min-width:0;padding:0;margin:6px 0 0 -2px;border:0;border-radius:2px;background:transparent;cursor:pointer;flex:none}
+.agent-view .agent-copy:hover{background:#F9F9F9}
+.agent-view .agent-copy::before{content:"";width:20px;height:20px;background:#66666C;-webkit-mask:url("assets/icons/copy.svg") center/20px 20px no-repeat;mask:url("assets/icons/copy.svg") center/20px 20px no-repeat}
+/* Answer's last block has no bottom margin, and older turns' hidden follow-ups leave no gap,
+   so the next question sits exactly 24px (the log gap) below the previous answer */
+.agent-answer>:last-child{margin-bottom:0}
+.agent-interactions:has(>.agent-suggestions .agent-suggestion:disabled):not(:has(>:not(.agent-suggestions))){display:none}
+/* Chat scroll area starts right under the title divider; the 8px gap moves inside so content scrolls up to the line */
+.agent-view>.agent-scroll{margin-top:-8px;padding-top:8px}
+/* Insights page: account row stays on top and the module tabs stick right below it (the Agent page doesn't scroll as a whole) */
+.agent-nav{position:sticky;top:0;z-index:20}
+body:not(.agent-mode)>header{position:sticky;top:0;z-index:21}
+body:not(.agent-mode) .agent-nav{top:40px}

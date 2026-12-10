@@ -1,5 +1,5 @@
 import {format} from './core.js';
-export const colors=['#2563eb','#c026a3','#d58a00'];
+export const colors=['#2363D5','#E26F35','#0BA68C'];
 export function numeric(v){return v===null||v===undefined||v===''||!Number.isFinite(Number(v))?null:Number(v)}
 export function timeValue(time){const s=String(time).replace(',',' ').replace(/\//g,'-');const m=s.match(/^(\d{2})-(\d{2})-(\d{4})(.*)$/);const iso=m?`${m[3]}-${m[1]}-${m[2]}${m[4]}`:s;const n=Date.parse(iso.replace(' ','T')+(iso.includes(':')?'Z':'T00:00:00Z'));return Number.isFinite(n)?n:null}
 export function lastPoint(row){return [...row.points].filter(p=>numeric(p.value)!==null).sort((a,b)=>(timeValue(a.time)||0)-(timeValue(b.time)||0)).at(-1)}
