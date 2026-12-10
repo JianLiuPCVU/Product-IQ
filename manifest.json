@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Pacvue Product IQ",
-  "version": "4.2.0",
+  "version": "4.2.1",
   "minimum_chrome_version": "116",
   "description": "View Amazon, Walmart and Target product performance and get AI insights with Pacvue Agent in the browser side panel.",
   "permissions": [
@@ -24,11 +24,25 @@
     "type": "module"
   },
   "action": {
-    "default_title": "Open Pacvue Product IQ"
+    "default_title": "Open Pacvue Product IQ",
+    "default_icon": {
+      "16": "assets/extension-icons/16.png",
+      "32": "assets/extension-icons/32.png",
+      "64": "assets/extension-icons/64.png",
+      "96": "assets/extension-icons/96.png",
+      "128": "assets/extension-icons/128.png"
+    }
   },
   "side_panel": {
     "default_path": "panel.html"
   },
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA08po5I5S5zyLfDGKHU2CBoUrFrn42oB4Gku3O9QOPSRpAY61dx8IfPb5xxrbJvqMzRvsXaQIbf4PRzbODyMOiRhTsk6l57yO3NYYF8j5elxq6pUkxP1I5SAu9nvUr+VVjSIYNPoOSg7u8NMtfxUUxtz5nA/RoR+xo4JbW4G4sVm8NtchnMTnkvbTGq9vrTrecWnzVrfaOH54pb3lrBXIjOqgV0Qb6QloA9spGp3ufRNPtAf6G7dBWmRN/YchhntyaGFn4vYGTD0RFABuOoKhW+UcPyWRycJJjgufrgIW0QjyH2yTwek86K5/KUtdvISP95Pf+2trieoS6Ccha0SNnQIDAQAB",
-  "version_name": "4.2.0"
+  "version_name": "4.2.1",
+  "icons": {
+    "16": "assets/extension-icons/16.png",
+    "32": "assets/extension-icons/32.png",
+    "64": "assets/extension-icons/64.png",
+    "96": "assets/extension-icons/96.png",
+    "128": "assets/extension-icons/128.png"
+  }
 }
