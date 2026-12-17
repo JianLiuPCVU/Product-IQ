@@ -35,12 +35,12 @@ export class Api {
   if(!first.ok)throw Error(`Request failed (HTTP ${first.status}).`);
   const r=await first.json().catch(()=>null);
   if(r?.code===401)throw missing();
-  if(r?.code!==200||typeof r.data!=='string'||!r.data.trim())throw Error(r?.msg||'Unable to start SSO sign-in. Please retry.');
+  if(r?.code!==200||typeof r.data!=='string'||!r.data.trim())throw Error(r?.msg||'Unable to start Pacvue website sign-in. Please retry.');
   const second=await call(root.account+'/login/byCrossAuthCodev2?'+new URLSearchParams({authCode:r.data}),{method:'GET',credentials:'omit',headers:{productline:'commerce'}});
-  if(!second.ok)throw Error(second.status===401?'SSO sign-in expired. Please retry.':`Request failed (HTTP ${second.status}).`);
+  if(!second.ok)throw Error(second.status===401?'Pacvue website sign-in expired. Please retry.':`Request failed (HTTP ${second.status}).`);
   const result=await second.json().catch(()=>null);
-  if(!result||typeof result!=='object')throw Error('SSO sign-in returned an unrecognized response.');
-  if(result.code===200&&result.data?.isError)throw Error(result.data.errorDescription||result.data.error||'SSO sign-in failed. Please retry.');
+  if(!result||typeof result!=='object')throw Error('Pacvue website sign-in returned an unrecognized response.');
+  if(result.code===200&&result.data?.isError)throw Error(result.data.errorDescription||result.data.error||'Pacvue website sign-in failed. Please retry.');
   return result;
  }
  async save(platform,data,metadata=null){if(!data?.accessToken)throw Error(data?.msg||'Login did not return an access token.');this.epoch++;this.marketScope=null;this.session={platform,accessToken:data.accessToken,tokenType:data.tokenType||'Bearer',refreshToken:data.refreshToken,expiresAt:Date.now()+Number(data.expiresIn||0)*1000-300000,...(metadata?{analyticsUser:metadata.analyticsUser,userName:metadata.userName}:{})};await chrome.storage.local.set({session:this.session})}

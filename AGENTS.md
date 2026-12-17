@@ -135,12 +135,12 @@ manifest.json ──> background.js ──> analytics-worker.js
 
 - `POST /Login/v2`：username/password；用户服务；返回 `code=212` 表示需选择账号（loginToken + userClients），不是登录失败。
 - `POST /Login/onceTokenLogin`：token + userId；完成账号选择。`code=213` 进入 SSO。
-- **Web-session SSO（4.2.3）**：登录页 `Sign in with SSO`。用户先在 Pacvue 网页完成登录（含 `@colpal.com`、`@pg.com` 这类强制 SSO 客户的专属入口，如 `/login/colgate`；GroupM 等白标登录后跳转不影响），插件用浏览器网页会话 cookie 调一次 `GET {region.account}/User/crossAuthCode`（`credentials:'include'`），再以旧版 token 模式 `GET /login/byCrossAuthCodev2?authCode=…`（`credentials:'omit'`）换取插件自己的 token，之后与普通登录完全一致（`save`、userinfo、续期、Vendor Group）。`region.account` / `region.webLogin` 在 `core.js`，均已在 host permissions 内。无网页会话时打开 `webLogin`，并在 Pacvue 标签页离开登录/SSO 中转页（`core.isWebSessionReadyUrl`）或每 5 秒轮询（最多 10 分钟）时自动继续，Continue 为手动兜底；212 多账号复用选择界面并发送 `IsSSO:true`。一次性 code 与 token 不得记录。依赖网页内部接口（非插件正式契约），网页改动登录接口时需回归。强制 SSO 账号走 `/Login/v2` 会被后端以 HTTP 401 拒绝，属预期。
+- **Web-session SSO（4.2.3）**：登录页按钮 4.2.4 起名为 `Sign in with Pacvue website`（原 `Sign in with SSO`），密码用户也可用。用户先在 Pacvue 网页完成登录（含 `@colpal.com`、`@pg.com` 这类强制 SSO 客户的专属入口，如 `/login/colgate`；GroupM 等白标登录后跳转不影响），插件用浏览器网页会话 cookie 调一次 `GET {region.account}/User/crossAuthCode`（`credentials:'include'`），再以旧版 token 模式 `GET /login/byCrossAuthCodev2?authCode=…`（`credentials:'omit'`）换取插件自己的 token，之后与普通登录完全一致（`save`、userinfo、续期、Vendor Group）。`region.account` / `region.webLogin` 在 `core.js`，均已在 host permissions 内。无网页会话时打开 `webLogin`，并在 Pacvue 标签页离开登录/SSO 中转页（`core.isWebSessionReadyUrl`）或每 5 秒轮询（最多 10 分钟）时自动继续，Continue 为手动兜底；212 多账号复用选择界面并发送 `IsSSO:true`。一次性 code 与 token 不得记录。依赖网页内部接口（非插件正式契约），网页改动登录接口时需回归。强制 SSO 账号走 `/Login/v2` 会被后端以 HTTP 401 拒绝，属预期。
 - SSO：`chrome.identity.launchWebAuthFlow`，Okta PKCE S256 + state 校验，回调 `chrome.identity.getRedirectURL('okta')`；固定 ID 时为 `https://jffeebkibghbhkfcfilaomonjnlobpmm.chromiumapp.org/okta`。`/front/oauth2/v1/token` 用数据服务，随后用户服务 `/Login/oktaTokenLogin`。客户端配置见 `api.js`，不要擅改或把 token 记录到日志。
 - `code=200` 且存在 accessToken 才保存 `session`。`GET /User/userinfo` 获取 userName/mail（显示）及 userId/clientId（身份）。userinfo 失败不应伪造 ID，也不应否定已经成功的普通登录。
 - `Api.ready()` 在过期前约 5 分钟触发续期，`/Login/refreshToken?refreshToken=...`，使用共享 `refreshing` promise。续期仍保留已验证身份信息。**refresh token 一次性有效**（续期返回新 refresh token，旧的随即失效；access token 有效期 10 小时，2026-12-17 实测）。每个窗口的侧边栏各有一个 `Api` 实例，共享同一 `session` 存储：4.2.4 起 `ready()` 续期前先读存储，若同账号已有更新的 session 则直接采纳；续期失败后立即及 `refreshRecheckMs`（1.5 秒）后各复查一次存储，只有存储中仍是失败的那个 refresh token 才清除登录；存储中为其他账号时不采纳也不清除，存储已清空时跟随登出。不要回退为续期失败即 `clear()`。登录、登出、续期递增 `epoch`，清除市场范围缓存；旧响应不得跨 epoch 生效。
 - `Api.raw` 默认有 body 为 POST、无 body 为 GET，支持显式 method；注意无 body POST 的市场查询例外。认证请求 Authorization = tokenType/Bearer + accessToken，`credentials:'omit'`，JSON；HTTP 成功后普通 API 还要求 `code===200`，解包 `data`。有调用方 signal 时组合 60 秒超时，否则 30 秒。独立 Agent 接口不一定采用此 envelope。
-- 密码只在表单/登录请求中使用，插件不持久化。4.2.4 起记住上次成功登录的 region 与 username（`loginPrefs`）并预填；密码只在服务端接受后通过 Credential Management API（`PasswordCredential`）交给浏览器自身的密码管理器，插件存储中不得出现密码（`login-autofill.test.js` 检查）。Token 保存于扩展 `chrome.storage.local` 的 `session`，不是公司保险库；迁移时不要复制该存储到 Git。生产安全审查应评估存储、token 续期及跨面板一致性，不要误称本地存储已加密。
+- 密码只在表单/登录请求中使用，插件不持久化。4.2.4 起记住上次成功登录的 region 与 username（`loginPrefs`）并预填；浏览器密码管理器不会在插件页面保存/填充密码（2026-12-17 实测），因此不使用 Credential Management API；免输密码依靠网页登录态按钮 **Sign in with Pacvue website**（即 4.2.3 web-session 流程，密码用户与 SSO 用户通用）。插件存储中不得出现密码（`login-autofill.test.js` 检查）。Token 保存于扩展 `chrome.storage.local` 的 `session`，不是公司保险库；迁移时不要复制该存储到 Git。生产安全审查应评估存储、token 续期及跨面板一致性，不要误称本地存储已加密。
 
 ## 4. 商品识别与 Product Insights 生命周期
 
@@ -395,7 +395,7 @@ git status --short
 | `ai-insights.test.js` | prompt、快照 key、库存净变化、BRIEF 流式提取、失败分类 |
 | `analytics.test.js` | 白名单、身份、队列、传输、隐私 |
 | `session-refresh.test.js` | 4.2.4 多窗口续期：采纳其他面板的新 session、并发续期、真实过期、其他窗口登出/换账号 |
-| `login-autofill.test.js` | 4.2.4 表单 name/autocomplete、只记住 region/username、密码只交给浏览器密码管理器 |
+| `login-autofill.test.js` | 4.2.4 表单 name/autocomplete、只记住 region/username、不存密码且不用 Credential API、网页登录按钮文案 |
 | `sso-login.test.js` | 4.2.3 web-session SSO：cookie 只用于取 code、换 token 不带 cookie、区域地址、缺少网页会话、错误、IsSSO、权限不扩张 |
 
 ### 13.2 最小真实验收矩阵（迁移后首次 release 必做）
@@ -474,6 +474,6 @@ git status --short
 | 4.2.1 | Walmart/Target 移除跳转，Walmart 移除独立 Price History；五种扩展 icon |
 | 4.2.2 | 日期选择器按容器宽度响应式适配 |
 | 4.2.3 | 借用 Pacvue 网页登录态的 SSO 登录（crossAuthCode → byCrossAuthCodev2），不新增权限 |
-| 4.2.4 | 修复多窗口一次性 refresh token 导致的登出；记住 region/username，密码交给浏览器密码管理器 |
+| 4.2.4 | 修复多窗口一次性 refresh token 导致的登出；记住 region/username；网页登录按钮改名为 Sign in with Pacvue website |
 
 **最后提醒：** 本项目最重要的原则是，商品、市场、账号、时间口径和 Agent 会话必须精确对应。界面可以迭代，不能因为前端改造或错误兜底破坏这些边界。需要改变已确定业务规则时，先说明产品影响并取得明确需求，再动代码。

@@ -19,7 +19,12 @@ test('Product IQ remembers only region and username, never the password',()=>{
  assert.ok(save.length>0&&!/password/i.test(save),'saveLoginPrefs must not touch the password');
 });
 
-test('password is only handed to the browser password manager and only after the server accepted it',()=>{
- assert.match(panel,/if\(r\?\.code===200\|\|r\?\.code===212\)\{saveLoginPrefs\(platform,username\);storeBrowserCredential\(username,password\)\}/);
- assert.match(panel,/new PasswordCredential\(\{id,password,name:id\}\)/);
+test('password is never stored or handed to a credential API; only region and username are remembered after success',()=>{
+ assert.match(panel,/if\(r\?\.code===200\|\|r\?\.code===212\)saveLoginPrefs\(platform,username\);/);
+ assert.ok(!panel.includes('PasswordCredential'));
+});
+
+test('website sign-in button is labelled for both password and SSO users',()=>{
+ assert.match(html,/<button id="ssoSignIn"[^>]*>Sign in with Pacvue website<\/button>/);
+ assert.match(html,/id="ssoHint"[^>]*>Use your Pacvue web login, including company SSO/);
 });

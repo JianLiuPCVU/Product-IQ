@@ -51,7 +51,7 @@ test('web-session SSO uses each region website user service',async()=>{
 });
 
 test('invalid code, HTTP errors and isError exchange results fail visibly',async()=>{
- await withFetch(()=>json({code:200,data:''}),async calls=>{await assert.rejects(new Api().webSessionLogin('US'),/Unable to start SSO/);assert.equal(calls.length,1)});
+ await withFetch(()=>json({code:200,data:''}),async calls=>{await assert.rejects(new Api().webSessionLogin('US'),/Unable to start Pacvue website sign-in/);assert.equal(calls.length,1)});
  await withFetch(()=>json({},500),async()=>{await assert.rejects(new Api().webSessionLogin('US'),/HTTP 500/)});
  await withFetch(url=>url.includes('/User/crossAuthCode')?json({code:200,data:'c'}):json({},401),async()=>{await assert.rejects(new Api().webSessionLogin('US'),/expired/)});
  await withFetch(url=>url.includes('/User/crossAuthCode')?json({code:200,data:'c'}):json({code:200,data:{isError:true,errorDescription:'Code already used'}}),async()=>{await assert.rejects(new Api().webSessionLogin('US'),/Code already used/)});
