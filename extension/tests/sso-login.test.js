@@ -82,3 +82,9 @@ test('login panel exposes the SSO entry and waiting state',()=>{
  const html=readFileSync(new URL('../panel.html',import.meta.url),'utf8');
  for(const id of ['ssoSignIn','ssoWait','ssoContinue','ssoOpen','ssoBack'])assert.ok(html.includes(`id="${id}"`),id);
 });
+
+test('auto-continue only fires once a Pacvue tab has left sign-in and SSO redirect pages',async()=>{
+ const {isWebSessionReadyUrl}=await import('../core.js');
+ for(const url of ['https://product.pacvue.com/Home','https://groupm.pacvue.com/Commerce/Dashboard','https://producteurope.pacvue.com/','https://product.pacvue.cn/Home'])assert.equal(isWebSessionReadyUrl(url),true,url);
+ for(const url of ['https://product.pacvue.com/login','https://product.pacvue.com/login/colgate','https://product.pacvue.com/loginoauth/colgate?code=x&state=y','https://product.pacvue.com/callback','https://product.pacvue.com/Home?authcode=abc&authType=SSO','https://colgate.okta.com/oauth2/v1/authorize','http://product.pacvue.com/Home','https://pacvue.com.evil.example/Home','not a url'])assert.equal(isWebSessionReadyUrl(url),false,url);
+});
