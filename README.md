@@ -1,10 +1,16 @@
-# Pacvue Product IQ 4.2.3
+# Pacvue Product IQ 4.2.4
 
 Chrome 原生侧边栏插件，完整源码，无需构建。支持 Amazon、Walmart、Target 商品详情页；读取当前标签页 URL，不向购物页面注入代码。
 
 ## 安装或升级
 
 解压后，用包含 manifest.json 的插件文件夹内文件替换旧目录内容，在 chrome://extensions 点击重新加载，关闭并重新打开侧边栏。保持加载目录不变以保留扩展 ID 和已有登录状态。首次安装开启开发者模式，加载包含 manifest.json 的文件夹。
+
+## 4.2.4 Stay signed in across windows; login autofill
+
+- Fix: users were signed out, typically the next day, when Product IQ was open in more than one browser window. Refresh tokens are single-use (verified 2026-12-17: a successful refresh returns a new refresh token and the old one stops working; access tokens last 10 hours), and each window's side panel held its own copy of the session. The panel that refreshed second used an invalidated token, treated the failure as an expired session and cleared the shared session for every window. `Api.ready()` now reads the stored session before refreshing and adopts a newer one of the same account, and after a failed refresh re-checks storage (immediately and after 1.5 s) before signing out. A different account stored by another window is not adopted or cleared; sign-out in another window is followed.
+- Login convenience: the region and username of the last successful sign-in are remembered (`loginPrefs`) and prefilled. Product IQ never stores passwords. Browser password managers do not save or fill passwords on extension pages (verified 2026-12-17 in the real browser), so the earlier Credential Management API attempt was removed; password-free sign-in is the website-session button, now labelled **Sign in with Pacvue website** with the hint "Use your Pacvue web login, including company SSO" so password users find it too. Website sign-in error messages no longer say "SSO".
+- Tests: `session-refresh.test.js` (6), `login-autofill.test.js` (4); existing logout-during-refresh test now waits for the request to start and gains a logout-before-request case. Suite 120/120. Real-browser check 2026-12-17: multi-window refresh and region/username prefill OK.
 
 ## 4.2.3 SSO sign-in via Pacvue website session
 

@@ -909,3 +909,4 @@ body:not(.agent-mode) .agent-nav{top:40px}
 #login .login-divider span{position:relative;padding:0 8px;background:#fff}
 #login #ssoWait .sso-note{margin:0 0 8px;font-size:14px;line-height:20px;color:#45464F}
 #login #ssoContinue{height:40px;margin-top:14px;padding:0 20px;border-radius:6px;font-size:14px;line-height:20px;font-weight:500}
+#login .sso-hint{margin:8px 0 0;font-size:12px;line-height:16px;color:#82858B;text-align:center}
