@@ -22,7 +22,27 @@ export class Api {
  async raw(platform,path,{body,user=true,auth=false,signal,service='amazon',method}={}){const root=regions[platform];if(!root)throw Error('Please select a server region.');const headers={'Content-Type':auth?'application/json':'application/json;charset=UTF-8'};if(auth)headers.Authorization=`${this.session.tokenType||'Bearer'} ${this.session.accessToken}`;else headers.productline='commerce';let response;try{response=await fetch((user?root.user:this.serviceRoot(platform,service))+path,{method:method??(body?'POST':'GET'),headers,body:body?JSON.stringify(body):undefined,signal:signal?AbortSignal.any([signal,AbortSignal.timeout(60000)]):AbortSignal.timeout(30000),credentials:'omit'})}catch(e){if(e.name==='AbortError')throw e;throw Error(e.name==='TimeoutError'?'Request timed out. Please retry.':'Unable to connect. Check your network and server region.')}
  if(!response.ok)throw Error(`Request failed (HTTP ${response.status}).`);return response.json()}
  async login(platform,username,password){return this.raw(platform,'/Login/v2',{body:{username,password}})}
- async choose(platform,token,userId){return this.raw(platform,'/Login/onceTokenLogin',{body:{token,userId}})}
+ async choose(platform,token,userId,{sso=false}={}){return this.raw(platform,'/Login/onceTokenLogin',{body:sso?{token,userId,IsSSO:true}:{token,userId}})}
+ // Web-session SSO handoff. The user signs in on the Pacvue website (password, Pacvue Okta or client SSO such as
+ // /login/colgate). The browser's Pacvue web session (cookie) is used once to get a one-time cross auth code, which
+ // is exchanged for an extension token in legacy token mode. The code and tokens are never logged.
+ async webSessionLogin(platform){
+  const root=regions[platform];if(!root?.account)throw Error('Please select a server region.');
+  const call=async(url,options)=>{let response;try{response=await fetch(url,{...options,signal:AbortSignal.timeout(30000)})}catch(e){throw Error(e?.name==='TimeoutError'?'Request timed out. Please retry.':'Unable to connect. Check your network and server region.')}return response};
+  const missing=()=>Object.assign(Error('No Pacvue website session found. Sign in on the Pacvue website first.'),{code:'web-session-missing'});
+  const first=await call(root.account+'/User/crossAuthCode',{method:'GET',credentials:'include',headers:{productline:'commerce'}});
+  if(first.status===401||first.status===403)throw missing();
+  if(!first.ok)throw Error(`Request failed (HTTP ${first.status}).`);
+  const r=await first.json().catch(()=>null);
+  if(r?.code===401)throw missing();
+  if(r?.code!==200||typeof r.data!=='string'||!r.data.trim())throw Error(r?.msg||'Unable to start SSO sign-in. Please retry.');
+  const second=await call(root.account+'/login/byCrossAuthCodev2?'+new URLSearchParams({authCode:r.data}),{method:'GET',credentials:'omit',headers:{productline:'commerce'}});
+  if(!second.ok)throw Error(second.status===401?'SSO sign-in expired. Please retry.':`Request failed (HTTP ${second.status}).`);
+  const result=await second.json().catch(()=>null);
+  if(!result||typeof result!=='object')throw Error('SSO sign-in returned an unrecognized response.');
+  if(result.code===200&&result.data?.isError)throw Error(result.data.errorDescription||result.data.error||'SSO sign-in failed. Please retry.');
+  return result;
+ }
  async save(platform,data,metadata=null){if(!data?.accessToken)throw Error(data?.msg||'Login did not return an access token.');this.epoch++;this.marketScope=null;this.session={platform,accessToken:data.accessToken,tokenType:data.tokenType||'Bearer',refreshToken:data.refreshToken,expiresAt:Date.now()+Number(data.expiresIn||0)*1000-300000,...(metadata?{analyticsUser:metadata.analyticsUser,userName:metadata.userName}:{})};await chrome.storage.local.set({session:this.session})}
  async ready(){if(!this.session)throw Error('Please sign in.');if(Date.now()<this.session.expiresAt)return;if(!this.refreshing){const session=this.session,epoch=this.epoch;this.refreshing=(async()=>{const r=await this.raw(session.platform,'/Login/refreshToken?'+new URLSearchParams({refreshToken:session.refreshToken}));if(epoch!==this.epoch)throw Error('Account changed. Please retry.');if(!r.data?.accessToken){await this.clear();throw Error('Session expired. Please sign in again.')}await this.save(session.platform,r.data,session)})().finally(()=>{this.refreshing=null})}return this.refreshing}
  serviceRoot(platform,service){const base=regions[platform]?.data;if(!base)throw Error('Invalid server region.');const routes={amazon:'/commerce-admin-newui',walmart:'/commerce-walmart-ventures-api',target:'/commerce-target'};if(!routes[service])throw Error('Unknown retailer service.');return new URL(routes[service],base).href}
