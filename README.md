@@ -1,10 +1,16 @@
-# Pacvue Product IQ 4.2.2
+# Pacvue Product IQ 4.2.3
 
 Chrome 原生侧边栏插件，完整源码，无需构建。支持 Amazon、Walmart、Target 商品详情页；读取当前标签页 URL，不向购物页面注入代码。
 
 ## 安装或升级
 
 解压后，用包含 manifest.json 的插件文件夹内文件替换旧目录内容，在 chrome://extensions 点击重新加载，关闭并重新打开侧边栏。保持加载目录不变以保留扩展 ID 和已有登录状态。首次安装开启开发者模式，加载包含 manifest.json 的文件夹。
+
+## 4.2.3 SSO sign-in via Pacvue website session
+
+- Login adds **Sign in with SSO**. The user signs in on the Pacvue website first (any method, including enforced client SSO such as `product.pacvue.com/login/colgate`); the extension then uses that browser session once to request a one-time cross auth code (`GET {region}/user/api/User/crossAuthCode`, cookie) and exchanges it for its own token in legacy token mode (`GET /login/byCrossAuthCodev2?authCode=…`, no cookie). The returned token works with the existing user service, token refresh and Commerce APIs, so all later session handling is unchanged. If no website session exists, the extension opens the region's Pacvue sign-in page and continues automatically once the user is signed in (when a Pacvue tab finishes loading outside the sign-in/SSO redirect pages, plus a 5-second poll for up to 10 minutes; without a session the check returns 401 and creates no code). **Continue** remains as a manual fallback. Multi-account (212) after SSO reuses account selection and sends `IsSSO:true`.
+- No new permissions: the website user service hosts (`api.pacvue.com`, `api-eu.pacvue.com`, `api.pacvue.cn`) are already in host permissions. Password login, Vendor Group scope, data APIs and analytics events are unchanged.
+- Verified on 2026-12-17 from the Pacvue website context with a normal US account: cookie-only userinfo, crossAuthCode, legacy exchange (accessToken/refreshToken/expiresIn/tokenType), token on `apiuser.pacvue.com`, refresh and `accountManage/market/search`. Verified on 2026-12-17 in the real extension (dev build): the browser attached the website session to the extension's request, and an enforced-SSO US account (Colgate, GroupM white label) signed in with Amazon Real Time data, trend and AI Insights loading. Not yet verified: the other browser (Chrome vs Edge), the no-session → Continue path, EU/CN and multi-account after SSO.
 
 ## 4.2.2 Responsive date range layout
 

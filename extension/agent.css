@@ -902,3 +902,10 @@ body:not(.agent-mode) .agent-nav{top:40px}
 @container piq-date (max-width:300px){
  #dashboard #dateRange::before{display:none}
 }
+/* 4.2.3 web-session SSO sign-in */
+#login #ssoSignIn,#login #ssoWait button{display:block;width:100%}
+#login .login-divider{position:relative;display:flex;justify-content:center;margin:20px 0 8px;font-size:12px;line-height:16px;color:#82858B}
+#login .login-divider::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:#E9EAEC}
+#login .login-divider span{position:relative;padding:0 8px;background:#fff}
+#login #ssoWait .sso-note{margin:0 0 8px;font-size:14px;line-height:20px;color:#45464F}
+#login #ssoContinue{height:40px;margin-top:14px;padding:0 20px;border-radius:6px;font-size:14px;line-height:20px;font-weight:500}
