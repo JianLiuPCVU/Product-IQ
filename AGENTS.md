@@ -50,7 +50,7 @@
 | 商品授权/可用性验证 | `checkAsinIfUser` | 精确匹配的账户范围绩效数据；无单独归属接口 | Catalog 精确匹配 TCIN；不是绝对归属证明 |
 | 绩效模式 | Real Time / History | History | History |
 | 粒度 | Real Time H/D/W/M，History D/W/M | D/W/M | D/W/M |
-| 核心指标数 | Real Time 7，History 18 | 17 | 9 |
+| 核心指标数 | Real Time 7，History 19（4.2.5 起含 Open PO） | 17 | 9 |
 | YoY / PoP | Sales 支持，Inventory 不支持 | Table 支持，Sale Price 不参与比较 | Sales 支持，Inventory 不支持 |
 | 商品信息 / Refresh | 有 | 有 | 有 |
 | Open in Pacvue | 有，商品详情深链 | 无（4.2.1 移除） | 无（4.2.1 移除） |
@@ -108,7 +108,7 @@ manifest.json ──> background.js ──> analytics-worker.js
 | `analytics.js` / `analytics-worker.js` | Segment 白名单、身份、队列及传输；与业务查询隔离 |
 | `price-display.js` | 旧 Walmart 价格稳定摘要 helper；4.2.1 后 panel 不再使用，但保留源码和测试，不代表需要恢复该模块 |
 | `assets/` | 本地字体、授权文件、品牌及界面 SVG/PNG、五种扩展 icon；发布不能漏文件 |
-| `tests/` | 4.2.5 起 21 个 `*.test.js` 文件（4.2.2 基线 17 个）；改动应针对对应模块补测试 |
+| `tests/` | 4.2.5 起 22 个 `*.test.js` 文件（4.2.2 基线 17 个）；改动应针对对应模块补测试 |
 | `README.md` / `AGENT-PREVIEW.md` / `TRACKING.md` | 详细历史变更、Agent 协议演进、埋点计划；历史描述不等于当前行为 |
 
 ## 3. 浏览器扩展身份、登录与数据安全
@@ -190,7 +190,7 @@ Amazon 授权：`POST /asinDetail/chrome/checkAsinIfUser`（相对 Amazon 服务
 
 `requestMarketPerformance` 读取 `body.markets ?? body.market`，要求唯一有效 market；等待 `ready`，记录 epoch，复用该 epoch 的 `marketScope.promise`；请求 `/accountManage/market/search` 时显式 `method:'POST'`、body undefined，走 authenticated requestService。并发销售/库存共享一个请求；不让某个商品的 abort 取消其他请求的共享查找。失败清除该 promise，以便 Retry。映射缺失、无 ID、响应无效、账号变化或调用者取消均阻止绩效请求。发送前再次检查 epoch，并将非空 `vendorGroupIds` 注入最终 body；保留原 market(s)、日期和业务字段。不得 fallback 到 `[]`、所有市场 IDs 或旧账号缓存。真实账号完全无 Vendor Group（如可能的非 Vendor 业务）目前会报错；是否支持此类账号需研发明确契约后设计，不得自行解除过滤。
 
-`needPurchase:true` 曾特意保留以获取 WOC 等信息。即使主系统某个请求 `needPurchase:false`，也不能直接照抄；需分别验证参数影响。市场 scope 失败在 UI 显示 `Unable to resolve marketplace scope (HTTP xxx). Please retry.`（有可识别 HTTP 错误时）；没有 IDs 为 `No vendor groups available for this marketplace.`。
+History Inventory 返回中的 `openPurchaseOrderQuantity`（与 `xAxis` 对齐的数组）自 4.2.5 作为 History 指标 Open Purchase Order Quantity 展示，按最后有效值汇总；Pacvue 网页 Inventory 页顶部汇总使用 "Latest Data" 快照，日期可能晚于图表最后一个点，两者可能不同。`needPurchase:true` 曾特意保留以获取 WOC 等信息。即使主系统某个请求 `needPurchase:false`，也不能直接照抄；需分别验证参数影响。市场 scope 失败在 UI 显示 `Unable to resolve marketplace scope (HTTP xxx). Please retry.`（有可识别 HTTP 错误时）；没有 IDs 为 `No vendor groups available for this marketplace.`。
 
 ### 5.2 返回处理
 
@@ -246,7 +246,7 @@ H/D/W/M API 聚合原则：Sales 及历史库存直接请求对应粒度，不�
 | Amazon 模式 | Sum | Ratio / derived | Latest valid | Mean |
 |---|---|---|---|---|
 | Real Time（7） | orderedRevenue, orderedUnits, cogs, glanceViews | avgSalePrice=revenue/units；cvr=units/views×100 | highlyAvailableInventory | 无 |
-| History（18） | orderedRevenue, orderedUnits, shippedRevenue, shippedUnits, adSales, adSpend, glanceViews, adClicks | avgSalePrice=orderedRevenue/orderedUnits；shippedAsp=shippedRevenue/shippedUnits；totalRoas=adSales/adSpend；organicPv=glanceViews−adClicks；cvr=orderedUnits/glanceViews×100 | sellableOnHandUnits, sellableInTransitUnits, woc | buyboxOwnership, netPpm（有效点算术平均，非加权） |
+| History（19） | orderedRevenue, orderedUnits, shippedRevenue, shippedUnits, adSales, adSpend, glanceViews, adClicks | avgSalePrice=orderedRevenue/orderedUnits；shippedAsp=shippedRevenue/shippedUnits；totalRoas=adSales/adSpend；organicPv=glanceViews−adClicks；cvr=orderedUnits/glanceViews×100 | sellableOnHandUnits, sellableInTransitUnits, openPurchaseOrderQuantity（4.2.5，来自 History Inventory），woc | buyboxOwnership, netPpm（有效点算术平均，非加权） |
 
 Walmart 17 个指标：`overallSalesAmount/Units`、`onlineSalesAmount/Units`、`storeSalesAmount/Units`、`adSalesAmount`、`adSpend` 求和；`overallAsp/onlineAsp/storeAsp` 对应销售额/销量；`digitalPenetration`=onlineSalesAmount/overallSalesAmount×100；`adRoas`=adSalesAmount/adSpend；`salePrice`、`overallOnHandUnits`、`overallInProgressUnits`、`overallWoc` 取最后有效。完整实际 ID 见 `retail.js`（Units 指上述前缀加 Units）。
 
@@ -394,6 +394,7 @@ git status --short
 | `agent-report.test.js` | 报表数据契约 |
 | `ai-insights.test.js` | prompt、快照 key、库存净变化、BRIEF 流式提取、失败分类 |
 | `analytics.test.js` | 白名单、身份、队列、传输、隐私 |
+| `open-po.test.js` | 4.2.5 Open PO：仅 History、来源 History Inventory、取最后有效值、保留 0 |
 | `agent-region.test.js` | 4.2.5 Agent 按登录区：US 不变、EU 端点/region/header、CN 与未知区域 fail closed、EU 历史隔离、调用点传入区域 |
 | `session-refresh.test.js` | 4.2.4 多窗口续期：采纳其他面板的新 session、并发续期、真实过期、其他窗口登出/换账号 |
 | `login-autofill.test.js` | 4.2.4 表单 name/autocomplete、只记住 region/username、不存密码且不用 Credential API、网页登录按钮文案 |
@@ -476,6 +477,6 @@ git status --short
 | 4.2.2 | 日期选择器按容器宽度响应式适配 |
 | 4.2.3 | 借用 Pacvue 网页登录态的 SSO 登录（crossAuthCode → byCrossAuthCodev2），不新增权限 |
 | 4.2.4 | 修复多窗口一次性 refresh token 导致的登出；记住 region/username；网页登录按钮改名为 Sign in with Pacvue website |
-| 4.2.5 | Agent 与 AI Insights 支持 EU 登录区（api-eu chatgpt-plugin，region=eu），CN 仍关闭（PIN-5109） |
+| 4.2.5 | Agent 与 AI Insights 支持 EU 登录区（api-eu chatgpt-plugin，region=eu），CN 仍关闭；History 新增 Open Purchase Order Quantity（PIN-5109） |
 
 **最后提醒：** 本项目最重要的原则是，商品、市场、账号、时间口径和 Agent 会话必须精确对应。界面可以迭代，不能因为前端改造或错误兜底破坏这些边界。需要改变已确定业务规则时，先说明产品影响并取得明确需求，再动代码。
