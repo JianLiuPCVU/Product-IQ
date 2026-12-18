@@ -1,7 +1,15 @@
-// Pacvue Agent US protocol, verified in the extension console.
+// Pacvue Agent protocol. US verified in the extension console; EU endpoint, region value and headers taken from the
+// Pacvue EU website (2026-12-18) and token auth verified on EU GetSessionId. CN is not verified and stays disabled.
 import {validReportId} from './agent-report.js';
 import {normalizeQuestions,normalizeSuggestions} from './agent-interactions.js';
-export const AGENT_BASE = 'https://api.pacvue.com/chatgpt-plugin/';
+export const AGENT_REGIONS = Object.freeze({
+  US: Object.freeze({base:'https://api.pacvue.com/chatgpt-plugin/', socket:'wss://api.pacvue.com/chatgpt-plugin/', region:'us'}),
+  EU: Object.freeze({base:'https://api-eu.pacvue.com/chatgpt-plugin/', socket:'wss://api-eu.pacvue.com/chatgpt-plugin/', region:'eu'})
+});
+export const AGENT_BASE = AGENT_REGIONS.US.base;
+export function agentRegion(platform) { return Object.hasOwn(AGENT_REGIONS, platform) ? AGENT_REGIONS[platform] : null; }
+function requireRegion(platform) { const r=agentRegion(platform); if (!r) throw Error('Pacvue Agent is not available for this server region.'); return r; }
+export function agentBase(platform) { return requireRegion(platform).base; }
 export function sessionIdFromText(raw) {
   const id = raw.trim();
   if (!/^[1-9][0-9]*$/.test(id)) throw Error('Invalid Agent session ID.');
@@ -21,11 +29,13 @@ export function productPrompt(question, product, range) {
   if (!names[product.retailer]) return question;
   return question+'\n\nCurrent browser product (reference context; follow the user’s explicit request if different):\nRetailer: '+names[product.retailer]+'\nMarket: '+product.countryCode+'\n'+ids[product.retailer]+': '+product.id+(range?'\nProduct IQ selected date range: '+range.start+' to '+range.end:'');
 }
-export function agentSocketUrl(token, tz) {
-  return 'wss://api.pacvue.com/chatgpt-plugin/api/agent/paclawInsight?token='+encodeURIComponent('Bearer '+token)+'&productLine=commerce&region=us&timeZone='+encodeURIComponent(tz);
+export function agentSocketUrl(token, tz, platform) {
+  const r=requireRegion(platform);
+  return r.socket+'api/agent/paclawInsight?token='+encodeURIComponent('Bearer '+token)+'&productLine=commerce&region='+r.region+'&timeZone='+encodeURIComponent(tz);
 }
-export function agentHeaders(token,tz,clientId) {
-  return {Authorization:'Bearer '+token,Region:'us',productline:'commerce',timeZone:tz,
+export function agentHeaders(token,tz,clientId,platform) {
+  const r=requireRegion(platform);
+  return {Authorization:'Bearer '+token,Region:r.region,productline:'commerce',timeZone:tz,
     'Web-Client-Id':clientId,language:'EN',currency:'US',dateFormat:'0','Commerce-Date-Format':'2',webfrom:'1'};
 }
 export function parseAgentEvent(raw, session) {

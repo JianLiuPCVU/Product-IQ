@@ -1,9 +1,10 @@
 // Local-only Agent history. Require both server account identifiers; never use
 // a display name, access token, or shared fallback bucket for persisted chats.
+import {agentRegion} from './agent-protocol.js';
 export function historyOwner(session){
  const u=session?.analyticsUser;
  const valid=v=>(typeof v==='string'&&v.trim()!=='')||(typeof v==='number'&&Number.isSafeInteger(v));
- if(session?.platform!=='US'||!valid(u?.userId)||!valid(u?.clientId))return null;
+ if(!agentRegion(session?.platform)||!valid(u?.userId)||!valid(u?.clientId))return null;
  return encodeURIComponent(JSON.stringify([session.platform,String(u.userId),String(u.clientId)]));
 }
 const prefix=owner=>'agent.history.v1.'+owner+'.';

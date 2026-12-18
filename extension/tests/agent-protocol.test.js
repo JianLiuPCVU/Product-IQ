@@ -13,7 +13,7 @@ test('context is optional and identifies market and product',()=>{
  assert.match(p,/ASIN: B0FZX226SL/);assert.match(p,/Market: US/);assert.match(p,/2026-11-29/);
 });
 test('websocket auth and timezone are encoded',()=>{
- const u=new URL(agentSocketUrl('x+y/z','Asia/Tokyo'));
+ const u=new URL(agentSocketUrl('x+y/z','Asia/Tokyo','US'));
  assert.equal(u.searchParams.get('token'),'Bearer x+y/z');assert.equal(u.searchParams.get('timeZone'),'Asia/Tokyo');
 });
 test('incoming events and session isolation',()=>{

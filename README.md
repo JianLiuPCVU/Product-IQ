@@ -1,10 +1,18 @@
-# Pacvue Product IQ 4.2.4
+# Pacvue Product IQ 4.2.5
 
 Chrome 原生侧边栏插件，完整源码，无需构建。支持 Amazon、Walmart、Target 商品详情页；读取当前标签页 URL，不向购物页面注入代码。
 
 ## 安装或升级
 
 解压后，用包含 manifest.json 的插件文件夹内文件替换旧目录内容，在 chrome://extensions 点击重新加载，关闭并重新打开侧边栏。保持加载目录不变以保留扩展 ID 和已有登录状态。首次安装开启开发者模式，加载包含 manifest.json 的文件夹。
+
+## 4.2.5 Pacvue Agent and AI Insights for EU accounts; Open PO metric
+
+- Jira PIN-5109: EU clients could not use Agent because Agent and AI Insights were gated to the US login region. The Pacvue EU website (2026-12-18) uses the same Agent protocol on `https://api-eu.pacvue.com/chatgpt-plugin/` with WebSocket `wss://api-eu.pacvue.com/chatgpt-plugin/api/agent/paclawInsight?...&region=eu` and header `Region: eu`; an EU extension-style token was accepted by EU `GetSessionId` (200; invalid token 401).
+- `agent-protocol.js` now has `AGENT_REGIONS` (US, EU). `agentBase`, `agentSocketUrl` and `agentHeaders` require the session region (no default, unknown/CN fail closed). Agent (`GetSessionId`, WebSocket, `GetDataById`), AI Insights and local history (`historyOwner`, owner key still includes the region) are enabled for US and EU. CN stays disabled (not verified). No new permissions (`api-eu.pacvue.com` already allowed).
+- Open Purchase Order Quantity (PIN-5109): Amazon History metrics add `openPurchaseOrderQuantity` (label as in Pacvue, "Open Purchase Order Quantity"), taken from the History Inventory chart response (`getInventoryForecastPageChart`), which already returns it aligned with `xAxis` (verified on the Pacvue EU Inventory page, 2026-12-18). Summarized like other inventory metrics as the latest valid value in the selected range, never summed, no YoY/PoP. The Pacvue Inventory page headline uses its own "Latest Data" snapshot, which can be a later date than the last chart point, so the extension value can differ from that headline. History now has 19 metrics.
+- Buybox Ownership was already available under History (not in Real Time, whose API does not return it).
+- Tests: `agent-region.test.js` (6), `open-po.test.js` (3), History count test updated to 19; suite 129/129. Not yet verified: an EU account sending a real Agent message and an EU AI Insights run in the extension (the website test could not separate token from cookie auth on the WebSocket).
 
 ## 4.2.4 Stay signed in across windows; login autofill
 
