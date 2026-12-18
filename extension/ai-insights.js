@@ -1,4 +1,4 @@
-import {AGENT_BASE,agentHeaders,agentSocketUrl,sessionIdFromText,chatPayload,parseAgentEvent,productPrompt} from './agent-protocol.js';
+import {agentBase,agentRegion,agentHeaders,agentSocketUrl,sessionIdFromText,chatPayload,parseAgentEvent,productPrompt} from './agent-protocol.js';
 import {historyOwner,newRecord} from './agent-history.js';
 import {productKey} from './core.js';
 import {numeric,timeValue} from './metrics.js';
@@ -82,7 +82,7 @@ async function runQuick(api,owner,s,signal,onProgress){
  const guard=()=>{if(signal.aborted||historyOwner(api.session)!==owner)throw new DOMException('Aborted','AbortError')};
  const started=performance.now();let sentAt=null,firstTextAt=null,briefAt=null;
  onProgress?.({stage:'Starting AI analysis…'});await api.ready();guard();const token=api.session.accessToken,tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC',client=crypto.randomUUID();
- const r=await fetch(AGENT_BASE+'api/id_generator/GetSessionId',{headers:agentHeaders(token,tz,client),credentials:'omit',signal});
+ const platform=api.session.platform;const r=await fetch(agentBase(platform)+'api/id_generator/GetSessionId',{headers:agentHeaders(token,tz,client,platform),credentials:'omit',signal});
  if(!r.ok)throw Error('Unable to start AI analysis (HTTP '+r.status+').');
  const id=sessionIdFromText(await r.text());guard();
  const sessionAt=performance.now();onProgress?.({stage:'Connecting to Pacvue Agent…'});
@@ -91,7 +91,7 @@ async function runQuick(api,owner,s,signal,onProgress){
   const finish=(error,value)=>{if(done)return;done=true;signal.removeEventListener('abort',cancel);if(ws){ws.onopen=ws.onmessage=ws.onerror=ws.onclose=null;try{ws.close()}catch{}}error?reject(error):resolve(value)};
   const cancel=()=>finish(new DOMException('Aborted','AbortError'));
   signal.addEventListener('abort',cancel,{once:true});
-  try{guard();ws=new WebSocket(agentSocketUrl(token,tz));}catch(e){finish(e);return}
+  try{guard();ws=new WebSocket(agentSocketUrl(token,tz,platform));}catch(e){finish(e);return}
   ws.onopen=()=>{try{guard();sentAt=performance.now();ws.send(chatPayload(id,quickPrompt(s)));onProgress?.({stage:'Waiting for Agent response…'})}catch(e){finish(e)}};
   ws.onmessage=e=>{try{guard();const event=parseAgentEvent(e.data,id);
    if(event.kind==='step'){onProgress?.({stage:quickStepLabel(event)})}
@@ -145,7 +145,7 @@ export function installAIInsights({api,agent,container,getSnapshot}){
   row.append(heading,questions);content.replaceChildren(row)
  }
  function render(){
-  container.hidden=!current?.product||api.session?.platform!=='US';if(container.hidden){stopLoading();return}toggle.checked=enabled;note.textContent='';
+  container.hidden=!current?.product||!agentRegion(api.session?.platform);if(container.hidden){stopLoading();return}toggle.checked=enabled;note.textContent='';
   if(!initialized||!account||!enabled||result||failed||current.ready&&!current.metrics.length)stopLoading();
   if(!initialized){content.replaceChildren(el('p','Loading AI Insights preferences…'));return}
   if(!account){content.replaceChildren(el('p','AI Insights requires a verified account.'));return}

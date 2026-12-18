@@ -55,9 +55,9 @@
 | 商品信息 / Refresh | 有 | 有 | 有 |
 | Open in Pacvue | 有，商品详情深链 | 无（4.2.1 移除） | 无（4.2.1 移除） |
 | 独立 Price History | 有，卖家价格 | 无（4.2.1 移除，仍保留 Sale Price 绩效指标及返回字段） | 无 |
-| AI Insights / Agent | US 登录区支持 | US 登录区支持 | US 登录区支持 |
+| AI Insights / Agent | US / EU 登录区支持（EU 自 4.2.5） | US / EU 登录区支持 | US / EU 登录区支持 |
 
-**US 登录区 ≠ Amazon US Marketplace。** 登录区 `US/EU/CN` 决定服务域名；商品 market/countryCode 来自 PDP URL。US 登录区可能包含多个 Amazon Marketplace。Agent 当前限制 US 登录区，不是把浏览器商品市场强制改成 US。Walmart/Target URL 识别目前仅实现美国站。EU/CN 登录和完整数据覆盖仍需实际验收，不应对外声称已完全支持。
+**US 登录区 ≠ Amazon US Marketplace。** 登录区 `US/EU/CN` 决定服务域名；商品 market/countryCode 来自 PDP URL。US 登录区可能包含多个 Amazon Marketplace。Agent 当前支持 US 与 EU 登录区（4.2.5 起，按登录区选择 Agent 服务），CN 未验证仍关闭；这与浏览器商品市场无关。Walmart/Target URL 识别目前仅实现美国站。EU/CN 登录和完整数据覆盖仍需实际验收，不应对外声称已完全支持。
 
 核心 UX：打开侧栏后登录；自动识别当前商品，加载数据；可选日期和对比、切换 Amazon 模式及粒度、选择最多三条指标曲线、悬停联动摘要；AI Insights 默认 Auto，Agent 可在普通网页做通用查询。切换浏览器网页不应自动重置正在进行的手动 Agent 对话。
 
@@ -108,7 +108,7 @@ manifest.json ──> background.js ──> analytics-worker.js
 | `analytics.js` / `analytics-worker.js` | Segment 白名单、身份、队列及传输；与业务查询隔离 |
 | `price-display.js` | 旧 Walmart 价格稳定摘要 helper；4.2.1 后 panel 不再使用，但保留源码和测试，不代表需要恢复该模块 |
 | `assets/` | 本地字体、授权文件、品牌及界面 SVG/PNG、五种扩展 icon；发布不能漏文件 |
-| `tests/` | 4.2.4 起 20 个 `*.test.js` 文件（4.2.2 基线 17 个）；改动应针对对应模块补测试 |
+| `tests/` | 4.2.5 起 21 个 `*.test.js` 文件（4.2.2 基线 17 个）；改动应针对对应模块补测试 |
 | `README.md` / `AGENT-PREVIEW.md` / `TRACKING.md` | 详细历史变更、Agent 协议演进、埋点计划；历史描述不等于当前行为 |
 
 ## 3. 浏览器扩展身份、登录与数据安全
@@ -269,7 +269,7 @@ Target 9 个指标：`saleAmount`、`saleQuantity`、`rmsAdSalesAmount`、`rmsAd
 
 ### 9.1 范围和会话
 
-使用同一 Pacvue 登录，不要求用户填写第三方大模型 API Key，不直接接 OpenAI/Claude 等供应商。当前 Agent 固定 US transport，`eligible()` 判断 session.platform==='US'；允许无商品普通问答。持久化 history 及 Auto 额外需要可验证 userId+clientId。其他登录区不能只改 WebSocket region 字符串就声称支持，需要真实端点、授权和协议。
+使用同一 Pacvue 登录，不要求用户填写第三方大模型 API Key，不直接接 OpenAI/Claude 等供应商。4.2.5 起 Agent 按登录区选择服务：`agent-protocol.js` 的 `AGENT_REGIONS` 只含 US、EU，`eligible()` 为 `!!agentRegion(session.platform)`；`agentBase/agentSocketUrl/agentHeaders` 必须显式传入区域，未知区域及 CN 抛错（fail closed）。EU 端点、`region=eu`、`Region: eu` 取自 Pacvue EU 网页实际请求（2026-12-18），EU `GetSessionId` 已验证接受 token。允许无商品普通问答。持久化 history 及 Auto 额外需要可验证 userId+clientId。新增其他登录区（如 CN）不能只改 region 字符串，需要真实端点、授权和协议验证后再加入 `AGENT_REGIONS`。
 
 `agent.js` 的 `installAgent({api,getContext,onAccountChanged})` 返回 sync/reset/refreshContext/openInsight/startFromInsights，管理 selected、generation、busy、session、socketToken、turn、abort 等。`readContext` 每次读取活动 URL，当前 URL 商品作为参考，只有与已授权 Product Insights 商品的 productKey 相同才附日期范围。用户可关闭 context；新产品不应中止已有手动会话或自动发送一条新消息。参考上下文不等于数据授权，服务端必须执行权限控制。
 
@@ -277,10 +277,10 @@ Target 9 个指标：`saleAmount`、`saleQuantity`、`rmsAdSalesAmount`、`rmsAd
 
 ### 9.2 连接协议（`agent-protocol.js`）
 
-- `AGENT_BASE = https://api.pacvue.com/chatgpt-plugin/`
+- `AGENT_BASE = https://api.pacvue.com/chatgpt-plugin/`（US；EU 为 `https://api-eu.pacvue.com/chatgpt-plugin/`，均经 `agentBase(platform)` 取得）
 - `GET api/id_generator/GetSessionId`：通过 `response.text()` 得到正整数原始字符串（可能超 JS 安全整数范围）。不能 `response.json()` 后 Number 转换，不能加引号改变发送类型。
-- WebSocket：`wss://api.pacvue.com/chatgpt-plugin/api/agent/paclawInsight?token=<URL-encoded Bearer token>&productLine=commerce&region=us&timeZone=<IANA timezone>`。WebSocket URL 含 token，严禁打印完整 URL。
-- `agentHeaders` 使用 Authorization Bearer、Region us、productline commerce、timeZone、Web-Client-Id UUID、language EN、currency US、dateFormat 0、Commerce-Date-Format 2、webfrom 1。实际值从当前源码取，不复制用户 token。
+- WebSocket：`wss://api.pacvue.com/chatgpt-plugin/api/agent/paclawInsight?token=<URL-encoded Bearer token>&productLine=commerce&region=us&timeZone=<IANA timezone>`；EU 为 `wss://api-eu.pacvue.com/...&region=eu`。WebSocket URL 含 token，严禁打印完整 URL。
+- `agentHeaders` 使用 Authorization Bearer、Region us/eu（按登录区）、productline commerce、timeZone、Web-Client-Id UUID、language EN、currency US、dateFormat 0、Commerce-Date-Format 2、webfrom 1。实际值从当前源码取，不复制用户 token。
 - Chat 发送格式：`{"SessionId":12345678901234567890,"MessageType":"Chat","Messages":[{"Role":"user","Content":"..."}]}`。仅合成示例；SessionId 必须保留服务端原整数文字，`chatPayload()` 负责生成。
 - `parseAgentEvent` 首先验证 sessionId/SessionId（若提供，必须是相同字符串），再解析 type。收到不匹配/非法 JSON，应断开、标记 invalidSession 并要求新 chat。
 
@@ -301,7 +301,7 @@ Target 9 个指标：`saleAmount`、`saleQuantity`、`rmsAdSalesAmount`、`rmsAd
 
 ### 9.3 Chat History / 卡片 / 报表
 
-`historyOwner(session)` 仅在 US 且 userId 和 clientId 均存在时返回编码后的 `[platform,String(userId),String(clientId)]`；不能用 display name 或 token 当持久化历史 owner。`agent.history.v1.<owner>.chat.<id>` 存 `{id,title,createdAt,updatedAt,invalid,turns}`；`agent.history.v1.<owner>.active` 存活动会话 ID。turn 记录 question/context/answer/status/note，可有 reportIds/questions/suggestions。未完成的 pending 恢复为 interrupted，不重新发送。历史存于本机扩展存储，不是跨设备服务端同步。登出不会无故删除各账户历史，但 UI 不能访问另一 owner 的历史。跨面板 session 变化触发 reset，避免旧面板串账号。
+`historyOwner(session)` 仅在 Agent 支持的登录区（US/EU）且 userId 和 clientId 均存在时返回编码后的 `[platform,String(userId),String(clientId)]`；不能用 display name 或 token 当持久化历史 owner。`agent.history.v1.<owner>.chat.<id>` 存 `{id,title,createdAt,updatedAt,invalid,turns}`；`agent.history.v1.<owner>.active` 存活动会话 ID。turn 记录 question/context/answer/status/note，可有 reportIds/questions/suggestions。未完成的 pending 恢复为 interrupted，不重新发送。历史存于本机扩展存储，不是跨设备服务端同步。登出不会无故删除各账户历史，但 UI 不能访问另一 owner 的历史。跨面板 session 变化触发 reset，避免旧面板串账号。
 
 问答卡片：single/multi-select、Other、optionId 等需严格校验；`composeAnswers` 按服务端 answerMessage 组装，Other 按实际输入组装。`Use answers` 与 follow-up 都填入 composer，**需用户确认 Send**，不得覆盖未发送草稿。只有最新适用 turn 的卡片可交互；历史卡片只读。4.2.x 欢迎页建议及暂停后 Retry 同样使用 draft-before-send。Retry 是准备新的问题，不代表继续原 server turn 或自动重发。
 
@@ -317,7 +317,7 @@ Markdown 与报表使用 textContent/DOM 节点，不允许直接渲染未清洗
 
 `panel.js.insightSnapshot` 用当前授权商品、日期、模式、比较状态和已加载的默认粒度指标；等待必要 base/comparison 源完成或失败后可降级，过滤所有无效指标，记录 unavailableSources、basis、valid observations、comparison，以及可用库存 first/last 与 net change。不是只取当前选中的三条指标，不依赖 hover，也不新增业务数据查询。
 
-`ai-insights.js.installAIInsights`：默认 Auto on（`aiInsightsAuto` local storage），US 且 verified historyOwner；context key=`[owner,productKey,start,end,mode,compare]`，内存缓存 5 分钟、最多 12 个结果、约 700ms debounce、90s timeout。刷新、日期/商品/模式/对比/账号变化或关闭 Auto 按生命周期清理本地请求，防止旧结果覆盖新上下文。不因为重绘/hover 重启分析。一个面板一条独立 quick WS，不抢占手动 Agent。关闭接收不保证服务端取消。
+`ai-insights.js.installAIInsights`：默认 Auto on（`aiInsightsAuto` local storage），US/EU 且 verified historyOwner；context key=`[owner,productKey,start,end,mode,compare]`，内存缓存 5 分钟、最多 12 个结果、约 700ms debounce、90s timeout。刷新、日期/商品/模式/对比/账号变化或关闭 Auto 按生命周期清理本地请求，防止旧结果覆盖新上下文。不因为重绘/hover 重启分析。一个面板一条独立 quick WS，不抢占手动 Agent。关闭接收不保证服务端取消。
 
 Prompt（`quickPrompt`）是自然语言与简洁指标行，显式 Retailer、Market、商品 ID、date；历史 JSON snapshot 形式在 Walmart 实测会遇到 Request Not Supported，4.1.6 改为纯文本后兼容三平台。保留英文格式要求：
 
@@ -394,6 +394,7 @@ git status --short
 | `agent-report.test.js` | 报表数据契约 |
 | `ai-insights.test.js` | prompt、快照 key、库存净变化、BRIEF 流式提取、失败分类 |
 | `analytics.test.js` | 白名单、身份、队列、传输、隐私 |
+| `agent-region.test.js` | 4.2.5 Agent 按登录区：US 不变、EU 端点/region/header、CN 与未知区域 fail closed、EU 历史隔离、调用点传入区域 |
 | `session-refresh.test.js` | 4.2.4 多窗口续期：采纳其他面板的新 session、并发续期、真实过期、其他窗口登出/换账号 |
 | `login-autofill.test.js` | 4.2.4 表单 name/autocomplete、只记住 region/username、不存密码且不用 Credential API、网页登录按钮文案 |
 | `sso-login.test.js` | 4.2.3 web-session SSO：cookie 只用于取 code、换 token 不带 cookie、区域地址、缺少网页会话、错误、IsSSO、权限不扩张 |
@@ -475,5 +476,6 @@ git status --short
 | 4.2.2 | 日期选择器按容器宽度响应式适配 |
 | 4.2.3 | 借用 Pacvue 网页登录态的 SSO 登录（crossAuthCode → byCrossAuthCodev2），不新增权限 |
 | 4.2.4 | 修复多窗口一次性 refresh token 导致的登出；记住 region/username；网页登录按钮改名为 Sign in with Pacvue website |
+| 4.2.5 | Agent 与 AI Insights 支持 EU 登录区（api-eu chatgpt-plugin，region=eu），CN 仍关闭（PIN-5109） |
 
 **最后提醒：** 本项目最重要的原则是，商品、市场、账号、时间口径和 Agent 会话必须精确对应。界面可以迭代，不能因为前端改造或错误兜底破坏这些边界。需要改变已确定业务规则时，先说明产品影响并取得明确需求，再动代码。

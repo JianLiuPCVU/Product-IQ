@@ -5,7 +5,7 @@ import {validReportId,decodeReport,renderAgentReport} from './agent-report.js';
 import {historyOwner,historyKey,activeKey,readHistory,newRecord,restoreRecord} from './agent-history.js';
 import {addTip} from './tooltip.js';
 import {thinking} from './thinking.js';
-import {AGENT_BASE,sessionIdFromText,chatPayload,productPrompt,agentSocketUrl,agentHeaders,parseAgentEvent} from './agent-protocol.js';
+import {agentBase,agentRegion,sessionIdFromText,chatPayload,productPrompt,agentSocketUrl,agentHeaders,parseAgentEvent} from './agent-protocol.js';
 
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
 const button=(label,cls)=>{const b=el('button',label,cls);b.type='button';return b};
@@ -69,7 +69,7 @@ export function installAgent({api,getContext,onAccountChanged}){
  function cancelReports(){for(const c of reportRequests)c.abort();reportRequests.clear()}
  function reportCard(parent,id,auto=false){if(!validReportId(id))return;const card=el('section',null,'agent-report-card'),heading=el('strong','Agent report'),body=el('div'),status=el('small','Report data is retrieved from Pacvue when opened.','agent-note'),load=button('Load report','agent-secondary');card.append(heading,status,load,body);parent.append(card);const key=accountKey(),sid=session;
   const current=()=>key===accountKey()&&session===sid&&eligible()&&card.isConnected;
-  load.onclick=async()=>{if(!current()||load.disabled)return;load.disabled=true;status.textContent='Loading report…';const c=new AbortController();reportRequests.add(c);try{await api.ready();if(!current()||c.signal.aborted)return;const token=api.session.accessToken;const res=await fetch(AGENT_BASE+'api/agent/GetDataById',{method:'POST',credentials:'omit',headers:{...agentHeaders(token,tz(),clientId),'Content-Type':'application/json'},body:JSON.stringify({id,type:'custom_card'}),signal:AbortSignal.any([c.signal,AbortSignal.timeout(30000)])});if(!res.ok)throw Error('Report request failed (HTTP '+res.status+').');const raw=await res.text();if(raw.length>4000000)throw Error('Report exceeds preview size limit.');const data=decodeReport(JSON.parse(raw));if(!current()||c.signal.aborted)return;renderAgentReport(body,data,markdown);status.textContent='';load.hidden=true;debugEvent('REPORT','Report loaded · '+data.report.charts.length+' chart definitions');scroll()}catch(e){if(current()&&!c.signal.aborted){status.textContent='Unable to load report. '+(e?.message||'Please retry.').replace(/(?:wss|https):\/\/\S+/gi,'[redacted URL]');load.textContent='Retry report'}}finally{reportRequests.delete(c);if(current())load.disabled=false}};
+  load.onclick=async()=>{if(!current()||load.disabled)return;load.disabled=true;status.textContent='Loading report…';const c=new AbortController();reportRequests.add(c);try{await api.ready();if(!current()||c.signal.aborted)return;const token=api.session.accessToken,platform=api.session.platform;const res=await fetch(agentBase(platform)+'api/agent/GetDataById',{method:'POST',credentials:'omit',headers:{...agentHeaders(token,tz(),clientId,platform),'Content-Type':'application/json'},body:JSON.stringify({id,type:'custom_card'}),signal:AbortSignal.any([c.signal,AbortSignal.timeout(30000)])});if(!res.ok)throw Error('Report request failed (HTTP '+res.status+').');const raw=await res.text();if(raw.length>4000000)throw Error('Report exceeds preview size limit.');const data=decodeReport(JSON.parse(raw));if(!current()||c.signal.aborted)return;renderAgentReport(body,data,markdown);status.textContent='';load.hidden=true;debugEvent('REPORT','Report loaded · '+data.report.charts.length+' chart definitions');scroll()}catch(e){if(current()&&!c.signal.aborted){status.textContent='Unable to load report. '+(e?.message||'Please retry.').replace(/(?:wss|https):\/\/\S+/gi,'[redacted URL]');load.textContent='Retry report'}}finally{reportRequests.delete(c);if(current())load.disabled=false}};
   if(auto)load.click();
  }
  const debugBuffer=createDebugBuffer();let debugFrame=0;
@@ -82,8 +82,8 @@ export function installAgent({api,getContext,onAccountChanged}){
  clearDebug.onclick=()=>{debugBuffer.clear();debugStatus.textContent='';renderDebug()};
  copyDebug.onclick=async()=>{const g=generation;try{await navigator.clipboard.writeText(debugBuffer.text());if(g===generation)debugStatus.textContent='Copied. Review and redact before sharing.'}catch{if(g===generation){debugText.focus();debugText.select();debugStatus.textContent='Press Ctrl+C to copy the selected log.'}}};
  const accountKey=()=>api.session?(historyOwner(api.session)||JSON.stringify([api.session.platform,api.session.userName??null])):null;
- const eligible=()=>api.session?.platform==='US';
- function controls(){for(const item of activeInteractions)item.setEnabled(!busy&&!loading&&eligible()&&!invalidSession);send.disabled=busy||loading||!eligible()||invalidSession;stop.hidden=!(busy&&turn?.sent);stop.disabled=stop.hidden||!eligible();send.hidden=!stop.hidden;debugButton.hidden=!debugAllowed;debugButton.disabled=!debugAllowed||!eligible();input.disabled=loading||!eligible()||invalidSession;newChat.disabled=busy||loading||!eligible();history.disabled=busy||loading||!eligible()||!owner;const status=!eligible()?'US accounts only':loading?'Loading history…':busy?'Working…':invalidSession?'Start a new chat':socket?.readyState===WebSocket.OPEN?'Connected':session?'Ready · saved session':'Ready',idle=/^(Ready|Connected|Working)/.test(status),name=record?.title||'';state.textContent=idle?(name||'New chat'):status;state.dataset.kind=idle?'title':'status';state.title=idle&&name?name:'';}
+ const eligible=()=>!!agentRegion(api.session?.platform);
+ function controls(){for(const item of activeInteractions)item.setEnabled(!busy&&!loading&&eligible()&&!invalidSession);send.disabled=busy||loading||!eligible()||invalidSession;stop.hidden=!(busy&&turn?.sent);stop.disabled=stop.hidden||!eligible();send.hidden=!stop.hidden;debugButton.hidden=!debugAllowed;debugButton.disabled=!debugAllowed||!eligible();input.disabled=loading||!eligible()||invalidSession;newChat.disabled=busy||loading||!eligible();history.disabled=busy||loading||!eligible()||!owner;const status=!eligible()?'US and EU accounts only':loading?'Loading history…':busy?'Working…':invalidSession?'Start a new chat':socket?.readyState===WebSocket.OPEN?'Connected':session?'Ready · saved session':'Ready',idle=/^(Ready|Connected|Working)/.test(status),name=record?.title||'';state.textContent=idle?(name||'New chat'):status;state.dataset.kind=idle?'title':'status';state.title=idle&&name?name:'';}
  let follow=true;
  scroller.addEventListener('scroll',()=>{if(selected)follow=scroller.scrollHeight-scroller.clientHeight-scroller.scrollTop<48});
  function scroll(force=false){if(force)follow=true;if(selected&&follow)scroller.scrollTop=scroller.scrollHeight}
@@ -142,8 +142,9 @@ export function installAgent({api,getContext,onAccountChanged}){
   scroll()
  }
  async function connect(token,zone,g){
-  if(socket?.readyState===WebSocket.OPEN&&socketToken===token)return socket;
-  close();const ws=new WebSocket(agentSocketUrl(token,zone));socket=ws;socketToken=token;
+  const platform=api.session?.platform,socketKey=platform+'|'+token;
+  if(socket?.readyState===WebSocket.OPEN&&socketToken===socketKey)return socket;
+  close();const ws=new WebSocket(agentSocketUrl(token,zone,platform));socket=ws;socketToken=socketKey;
   await new Promise((resolve,reject)=>{
    const timer=setTimeout(()=>{reject(Error('Agent connection timed out.'));try{ws.close()}catch{}},15000);
    ws.onopen=()=>{clearTimeout(timer);resolve()};
@@ -171,9 +172,9 @@ export function installAgent({api,getContext,onAccountChanged}){
    contextLine.textContent=c.product?'Context: '+c.product.retailer+' '+c.product.countryCode+' · '+c.product.id+(c.range?' · '+c.range.start+' to '+c.range.end:''):'';
    await api.ready();if(g!==generation)return;
    if(!eligible()||identity!==accountKey())throw Error('Account changed. Start a new chat.');
-   const token=api.session.accessToken,zone=tz();
+   const token=api.session.accessToken,zone=tz(),platform=api.session.platform;
    if(!session){
-    const response=await fetch(AGENT_BASE+'api/id_generator/GetSessionId',{credentials:'omit',headers:agentHeaders(token,zone,clientId),signal:AbortSignal.any([signal,AbortSignal.timeout(30000)])});
+    const response=await fetch(agentBase(platform)+'api/id_generator/GetSessionId',{credentials:'omit',headers:agentHeaders(token,zone,clientId,platform),signal:AbortSignal.any([signal,AbortSignal.timeout(30000)])});
     if(!response.ok)throw Error('Agent session request failed (HTTP '+response.status+').');
     const id=sessionIdFromText(await response.text());if(g!==generation)return;session=id;
    }
